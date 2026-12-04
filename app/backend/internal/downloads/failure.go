@@ -11,6 +11,7 @@ import (
 	"path"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/mediafiles"
@@ -643,8 +644,17 @@ func linkSize(p string) (int64, bool) {
 		log.Printf("downloads: %s is a link to a file that is not there", p)
 		return 0, true
 	}
+	// Said once per link: a sync looks at the same download again and again.
+	if why := importer.LinkRefused(p); why != "" {
+		if _, said := refusedLinks.LoadOrStore(p, true); !said {
+			log.Printf("downloads: %s is a link HolyArrs does not follow: %s", p, why)
+		}
+	}
 	return 0, false
 }
+
+// refusedLinks holds the links whose refusal was logged already.
+var refusedLinks sync.Map
 
 // underAny reports whether p is inside any of the roots. Comparing relative paths avoids the prefix trap where /data2 would match /data.
 func underAny(p string, roots []string) bool {

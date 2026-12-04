@@ -2,10 +2,12 @@ package importer
 
 import (
 	"errors"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"sync/atomic"
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/mediafiles"
@@ -26,29 +28,89 @@ func LinksFollowed() bool { return FollowLinks || linkPairsOn.Load() }
 // LinkedFile returns the target's info when p is a symlink to a plain file
 // and links are followed.
 func LinkedFile(p string) (os.FileInfo, bool) {
+	fi, _ := linkedFile(p)
+	return fi, fi != nil
+}
+
+// LinkRefused says why p, a live symlink to a plain file, is not followed
+// although links are followed; "" for any other path.
+func LinkRefused(p string) string {
+	_, why := linkedFile(p)
+	return why
+}
+
+func linkedFile(p string) (os.FileInfo, string) {
 	if !LinksFollowed() || hasDotDot(p) {
-		return nil, false
+		return nil, ""
 	}
 	// The path must be absolute (it starts at its volume's root).
 	p = filepath.Clean(p)
 	if !strings.HasPrefix(p, filepath.VolumeName(p)+string(filepath.Separator)) {
-		return nil, false
+		return nil, ""
 	}
 	if fi, err := os.Lstat(p); err != nil || fi.Mode()&os.ModeSymlink == 0 {
-		return nil, false
+		return nil, ""
 	}
 	fi, err := os.Stat(p)
 	if err != nil || !fi.Mode().IsRegular() {
-		return nil, false
+		return nil, ""
+	}
+	real, err := filepath.EvalSymlinks(p)
+	if err != nil {
+		return nil, ""
 	}
 	// A link into the data folder (database, keys) or straight into a
 	// filesystem root is never a media file, nor is one whose target is
 	// another kind of file than its name says (a .mkv link to a database).
-	if real, err := filepath.EvalSymlinks(p); err != nil || UnsafeFolder(filepath.Dir(real), dataDir()) ||
-		!strings.EqualFold(filepath.Ext(real), filepath.Ext(p)) {
-		return nil, false
+	if UnsafeFolder(filepath.Dir(real), dataDir()) {
+		return nil, "its target " + real + " is in HolyArrs' data folder or a filesystem root"
 	}
-	return fi, true
+	if !strings.EqualFold(filepath.Ext(real), filepath.Ext(p)) {
+		// Streaming mounts (infinidysk, rclone-style stores) name their files
+		// by id, without an extension: such a target must open like media.
+		if filepath.Ext(real) != "" || !looksLikeMedia(real) {
+			return nil, "its target " + real + " is not the kind of file its name says"
+		}
+	}
+	return fi, ""
+}
+
+// sniffedMedia keeps the targets that opened like media, so a streaming
+// mount is read once per file, not on every look.
+// shortcut: never trimmed, grows with the files seen; bound it if a Library holds millions.
+var sniffedMedia sync.Map
+
+// looksLikeMedia says whether the file at p opens with the signature of a
+// video or audio container.
+func looksLikeMedia(p string) bool {
+	if _, ok := sniffedMedia.Load(p); ok {
+		return true
+	}
+	f, err := os.Open(p)
+	if err != nil {
+		return false
+	}
+	defer f.Close()
+	b := make([]byte, 200)
+	n, _ := io.ReadFull(f, b)
+	if !mediaMagic(b[:n]) {
+		return false
+	}
+	sniffedMedia.Store(p, true)
+	return true
+}
+
+// mediaMagic says whether b, a file's first bytes, starts like a media file.
+func mediaMagic(b []byte) bool {
+	has := func(at int, sig string) bool { return len(b) >= at+len(sig) && string(b[at:at+len(sig)]) == sig }
+	ts := func(at int) bool { return len(b) > at+188 && b[at] == 0x47 && b[at+188] == 0x47 }
+	return has(0, "\x1a\x45\xdf\xa3") || // Matroska, WebM
+		has(4, "ftyp") || // MP4, MOV, M4A
+		has(0, "RIFF") || // AVI, WAV
+		has(0, "\x00\x00\x01\xba") || // MPEG program stream
+		has(0, "\x30\x26\xb2\x75") || // ASF, WMV
+		has(0, "FLV") || has(0, "ID3") || has(0, "fLaC") || has(0, "OggS") ||
+		ts(0) || ts(4) // MPEG transport stream, M2TS
 }
 
 // hasDotDot says whether a path has a ".." part (with either separator).

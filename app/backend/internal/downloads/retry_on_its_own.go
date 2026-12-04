@@ -119,10 +119,16 @@ func (m *Manager) retryWaitingImports(ctx context.Context) {
 		m.retried[id] = retryMark{tries: mk.tries + 1, last: now}
 	}
 	m.mu.Unlock()
+	why := map[int64]string{}
+	for _, w := range waiting {
+		if _, ok := why[w.DownloadID]; !ok && importer.RetriesOnItsOwn(w.Reason) {
+			why[w.DownloadID] = w.Reason
+		}
+	}
 	// One line per download, on its first try: the tries after it are the same.
 	for _, id := range due {
 		if first[id] {
-			log.Printf("downloads: the import of download %d stopped on a fault that may pass; trying it again until it works", id)
+			log.Printf("downloads: the import of download %d stopped on a fault that may pass (%s); trying it again until it works", id, why[id])
 		}
 		if err := m.importAgainWith(ctx, id, domain.System, importer.RetriesOnItsOwn); err != nil && first[id] && ctx.Err() == nil {
 			log.Printf("downloads: trying the import of download %d again: %v", id, err)
