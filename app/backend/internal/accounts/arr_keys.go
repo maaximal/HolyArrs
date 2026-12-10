@@ -18,11 +18,12 @@ import (
 // masked in the log like every apikey= value.
 
 // ArrSides are the sides, in the order screens show them. The Lidarr side
-// only answers Prowlarr's indexer sync, for music Sources.
-var ArrSides = []string{"sonarr", "radarr", "lidarr"}
+// only answers Prowlarr's indexer sync, for music Sources. The Seerr
+// side answers request apps that speak the Seerr API.
+var ArrSides = []string{"sonarr", "radarr", "lidarr", "seerr"}
 
-// ErrNoArrSide says the side is not sonarr, radarr or lidarr.
-var ErrNoArrSide = errors.New("the side is sonarr, radarr or lidarr")
+// ErrNoArrSide says the side is not one of ArrSides.
+var ErrNoArrSide = errors.New("the side is sonarr, radarr, lidarr or seerr")
 
 // ArrSide names the side a path is under ("sonarr" for /sonarr/...),
 // or "" when it is under neither.

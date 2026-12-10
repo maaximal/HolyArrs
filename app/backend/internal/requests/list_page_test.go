@@ -60,3 +60,27 @@ func TestAskListPagesWithOffset(t *testing.T) {
 		t.Fatalf("a plugin read %d of 4", n)
 	}
 }
+
+// ?kind= takes several kinds, so a list can leave music out and still
+// count right.
+func TestAskListTakesSeveralKinds(t *testing.T) {
+	r := newRig(t)
+	if _, err := r.svc.Ask(context.Background(), r.ana, "693134"); err != nil {
+		t.Fatal(err)
+	}
+	for q, want := range map[string]int{"kind=movie,show": 1, "kind=show,artist": 0, "kind=movie": 1} {
+		rec := httptest.NewRecorder()
+		askRoutes(r).ServeHTTP(rec, httptest.NewRequest("GET", "/api/v1/asks?"+q, nil))
+		var got struct {
+			Total int `json:"total"`
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil || got.Total != want {
+			t.Errorf("%s: total %d (%v), want %d", q, got.Total, err, want)
+		}
+	}
+	rec := httptest.NewRecorder()
+	askRoutes(r).ServeHTTP(rec, httptest.NewRequest("GET", "/api/v1/asks?kind=movie,album", nil))
+	if rec.Code != 400 {
+		t.Errorf("an unknown kind in the list: %d", rec.Code)
+	}
+}

@@ -107,9 +107,18 @@ func (a *handlers) arr() *arrapi.Handlers {
 	return &arrapi.Handlers{
 		Deps: arrapi.Deps{Store: a.s.Store, Library: a.s.Library, Metadata: a.s.Metadata, Queue: a.s.Queue,
 			Picture: a.oldAppPicture, Secrets: a.s.Secrets, SourceSaved: a.publishSource, SourceRemoved: a.forgetSource,
-			Search: a.s.Search, Downloads: a.downloadsManager},
+			Search: a.s.Search, Downloads: a.downloadsManager, Inner: a.aiInner},
 		Auth: a.s.Auth,
 	}
+}
+
+// aiInner is the route chain below sign-in that the Seerr side calls.
+// Nil before the router is built.
+func (a *handlers) aiInner() http.Handler {
+	if a.ai == nil {
+		return nil
+	}
+	return a.ai.Inner
 }
 
 // downloadsManager is the Downloads page's Manager, so the arr API removes

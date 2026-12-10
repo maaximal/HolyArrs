@@ -118,7 +118,7 @@ var wildOverrides = func() []string {
 
 // roots are the first path words the app serves. Anything else is unknown.
 var roots = []string{"metrics",
-	"", "api", "sonarr", "radarr", "lidarr", "mcp", "oauth", ".well-known", "login", "plex-done", "live", "invite", "healthz", "readyz", "ping",
+	"", "api", "sonarr", "radarr", "lidarr", "seerr", "mcp", "oauth", ".well-known", "login", "plex-done", "live", "invite", "healthz", "readyz", "ping",
 	// the old-app API, below /sonarr/ and /radarr/
 	"calendar", "command", "config", "customformat", "delayprofile", "episode", "exclusions", "importlistexclusion",
 	"downloadclient", "indexer", "language", "languageprofile", "mediacover", "movie", "notification", "qualitydefinition", "qualityprofile",

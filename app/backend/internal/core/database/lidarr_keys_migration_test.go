@@ -7,12 +7,21 @@ import (
 	"testing"
 )
 
-// 0162 rebuilds compat_keys to add the lidarr side; every saved key, its
-// side and its columns stay as they were.
+// 0162 rebuilds compat_keys to add the lidarr side, and 0187 the seerr
+// side; every saved key, its side and its columns stay as they were.
 func TestCompatKeysKeptByLidarrMigration(t *testing.T) {
+	for _, c := range []struct {
+		version int
+		side    string
+	}{{162, "lidarr"}, {187, "seerr"}} {
+		t.Run(c.side, func(t *testing.T) { compatKeysKept(t, c.version, c.side) })
+	}
+}
+
+func compatKeysKept(t *testing.T, version int, side string) {
 	dir := t.TempDir()
 	ctx := context.Background()
-	old, err := Open(dir, Options{MainMigrations: upTo(t, 161)})
+	old, err := Open(dir, Options{MainMigrations: upTo(t, version-1)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -35,7 +44,7 @@ func TestCompatKeysKeptByLidarrMigration(t *testing.T) {
 	before := downloaderRows(t, old.Read(), "SELECT * FROM compat_keys ORDER BY side")
 	_ = old.Close()
 
-	s, err := Open(dir, Options{MainMigrations: upTo(t, 162)})
+	s, err := Open(dir, Options{MainMigrations: upTo(t, version)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -47,10 +56,10 @@ func TestCompatKeysKeptByLidarrMigration(t *testing.T) {
 		t.Fatal("saved arr key changed during rebuild")
 	}
 	err = s.Write(ctx, func(tx *sql.Tx) error {
-		_, err := tx.Exec(`INSERT INTO compat_keys(side, created_at, created_by, owner_user_id, hash, hint) VALUES ('lidarr', 'c', '{}', 1, 'hash-l', 'ijkl')`)
+		_, err := tx.Exec(`INSERT INTO compat_keys(side, created_at, created_by, owner_user_id, hash, hint) VALUES (?, 'c', '{}', 1, 'hash-new', 'ijkl')`, side)
 		return err
 	})
 	if err != nil {
-		t.Fatalf("lidarr side refused: %v", err)
+		t.Fatalf("%s side refused: %v", side, err)
 	}
 }

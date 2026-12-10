@@ -164,13 +164,17 @@ func (h *AskHandlers) listAsks(w http.ResponseWriter, r *http.Request) {
 		where = append(where, askMineSQL)
 		args = append(args, h.Person(r).UserID)
 	}
+	// ?kind= takes one kind or several, comma-separated ("movie,show").
 	if k := r.URL.Query().Get("kind"); k != "" {
-		if k != "movie" && k != "show" && k != "artist" {
-			webserver.Fail(w, http.StatusBadRequest, "kind must be movie, show or artist")
-			return
+		kinds := strings.Split(k, ",")
+		for _, one := range kinds {
+			if one != "movie" && one != "show" && one != "artist" {
+				webserver.Fail(w, http.StatusBadRequest, "kind must be movie, show or artist")
+				return
+			}
+			args = append(args, one)
 		}
-		where = append(where, "a.kind = ?")
-		args = append(args, k)
+		where = append(where, "a.kind IN (?"+strings.Repeat(", ?", len(kinds)-1)+")")
 	}
 	if st := r.URL.Query().Get("state"); st != "" {
 		if StateLabels[st] == "" {

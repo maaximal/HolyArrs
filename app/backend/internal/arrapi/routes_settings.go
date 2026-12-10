@@ -84,6 +84,9 @@ func (h *Handlers) Routes(m *webserver.Router) {
 	m.Handle("POST /lidarr/", webserver.PermManageLibrary, lid)
 	m.Handle("PUT /lidarr/", webserver.PermManageLibrary, lid)
 	m.Handle("DELETE /lidarr/", webserver.PermManageLibrary, lid)
+	se := Seerr(h.deps())
+	m.Handle("GET /seerr/", webserver.NeedSignedIn, se)
+	m.Handle("POST /seerr/", webserver.NeedSignedIn, se)
 	m.Handle("GET /api/v1/settings/old-app-api", webserver.PermSettings, http.HandlerFunc(h.getSettings))
 	m.Handle("PUT /api/v1/settings/old-app-api", webserver.PermSettings, http.HandlerFunc(h.putSettings))
 	m.Handle("POST /api/v1/settings/old-app-api/keys/{side}", webserver.PermSettings, http.HandlerFunc(h.makeKey))
@@ -125,7 +128,7 @@ func (h *Handlers) Gate(next http.Handler) http.Handler {
 
 // Side is one side as the settings page shows it.
 type Side struct {
-	Side string `json:"side"` // sonarr, radarr or lidarr
+	Side string `json:"side"` // sonarr, radarr, lidarr or seerr
 	// Path is the URL base to paste into Seerr or Overseerr, next to this
 	// server's host and port. URL is the whole address as this request
 	// reached HolyArrs.
@@ -162,7 +165,7 @@ func (h *Handlers) answer(r *http.Request) (map[string]any, error) {
 		return nil, err
 	}
 	return map[string]any{"enabled": h.On(r.Context()), "delete_files": h.deleteFilesOn(r.Context()), "sides": sides,
-		"versions": map[string]string{"sonarr": SonarrVersion, "radarr": RadarrVersion, "lidarr": LidarrVersion}, "pushed": pushed}, nil
+		"versions": map[string]string{"sonarr": SonarrVersion, "radarr": RadarrVersion, "lidarr": LidarrVersion, "seerr": SeerrVersion}, "pushed": pushed}, nil
 }
 
 // PushedFormat is a format an app sent to a side: whether it became a
@@ -246,7 +249,7 @@ func (h *Handlers) SaveSwitches(ctx context.Context, who domain.Actor, enabled, 
 func (h *Handlers) makeKey(w http.ResponseWriter, r *http.Request) {
 	side := r.PathValue("side")
 	if !sideAllowed(side) {
-		webserver.Fail(w, http.StatusNotFound, "the side is sonarr, radarr or lidarr")
+		webserver.Fail(w, http.StatusNotFound, accounts.ErrNoArrSide.Error())
 		return
 	}
 	if h.Auth == nil {

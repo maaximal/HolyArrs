@@ -114,6 +114,8 @@ var RouteScopes = map[string]string{
 	"POST /lidarr/":                                              webserver.ScopeCompat,
 	"PUT /lidarr/":                                               webserver.ScopeCompat,
 	"DELETE /lidarr/":                                            webserver.ScopeCompat,
+	"GET /seerr/":                                                webserver.ScopeCompat,
+	"POST /seerr/":                                               webserver.ScopeCompat,
 	"GET /api/v1/settings/old-app-api":                           webserver.ScopeAdmin,
 	"POST /api/v1/settings/old-app-api/keys/{side}":              webserver.ScopeAdmin,
 	"DELETE /api/v1/settings/old-app-api/keys/{side}":            webserver.ScopeAdmin,

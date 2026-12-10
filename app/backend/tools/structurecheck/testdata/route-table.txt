@@ -451,6 +451,15 @@ GET /radarr/ auth=manage_library scope=compat assurance=false part=movies
 GET /readyz auth=unlisted scope=admin assurance=false part=core
 GET /release auth=unlisted scope=admin assurance=false part=-
 GET /rootfolder auth=unlisted scope=admin assurance=false part=-
+GET /seerr/ auth=signed_in scope=compat assurance=false part=wishlist
+GET /seerr/api/v1/auth/me auth=unlisted scope=admin assurance=false part=-
+GET /seerr/api/v1/movie/{id} auth=unlisted scope=admin assurance=false part=-
+GET /seerr/api/v1/request auth=unlisted scope=admin assurance=false part=-
+GET /seerr/api/v1/request/{id} auth=unlisted scope=admin assurance=false part=-
+GET /seerr/api/v1/search auth=unlisted scope=admin assurance=false part=-
+GET /seerr/api/v1/settings/public auth=unlisted scope=admin assurance=false part=-
+GET /seerr/api/v1/status auth=unlisted scope=admin assurance=false part=-
+GET /seerr/api/v1/tv/{id} auth=unlisted scope=admin assurance=false part=-
 GET /series auth=unlisted scope=admin assurance=false part=-
 GET /series/lookup auth=unlisted scope=admin assurance=false part=-
 GET /series/{id} auth=unlisted scope=admin assurance=false part=-
@@ -770,6 +779,8 @@ POST /qualityprofile auth=unlisted scope=admin assurance=false part=-
 POST /radarr/ auth=manage_library scope=compat assurance=false part=movies
 POST /release auth=unlisted scope=admin assurance=false part=-
 POST /seasonpass auth=unlisted scope=admin assurance=false part=-
+POST /seerr/ auth=signed_in scope=compat assurance=false part=wishlist
+POST /seerr/api/v1/request auth=unlisted scope=admin assurance=false part=-
 POST /series auth=unlisted scope=admin assurance=false part=-
 POST /series/import auth=unlisted scope=admin assurance=false part=-
 POST /sonarr/ auth=manage_library scope=compat assurance=false part=shows

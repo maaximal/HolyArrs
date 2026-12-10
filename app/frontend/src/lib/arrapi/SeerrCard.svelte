@@ -14,8 +14,8 @@
 	import { toasts } from '#lib/core/toasts.svelte.ts';
 	import { pushedRows, type Pushed } from './pushed.ts';
 
-	// Seerr and Overseerr send approved requests to Sonarr and Radarr; this card switches on HolyArrs's small API that answers them in their place. Each side gets its own key, shown once.
-	type Side = 'sonarr' | 'radarr' | 'lidarr';
+	// Seerr and Overseerr send approved requests to Sonarr and Radarr; this card switches on HolyArrs's small API that answers them in their place. The Seerr side answers phone request apps that speak Overseerr's API. Each side gets its own key, shown once.
+	type Side = 'sonarr' | 'radarr' | 'lidarr' | 'seerr';
 	interface Key { side: Side; hint: string; owner: string; owner_active: boolean; created_at: string; last_used_at?: string }
 	interface SideView { side: Side; path: string; url: string; key?: Key }
 	interface Answer { enabled: boolean; delete_files: boolean; sides: SideView[]; pushed?: Pushed }
@@ -23,10 +23,13 @@
 	const sideWord: Record<Side, { app: string }> = {
 		sonarr: { app: 'Sonarr' },
 		radarr: { app: 'Radarr' },
-		lidarr: { app: 'Lidarr' }
+		lidarr: { app: 'Lidarr' },
+		seerr: { app: 'Seerr' }
 	};
-	const sideWhat = (side: Side) => t(side === 'sonarr' ? 'arrapi.seerr.shows' : side === 'lidarr' ? 'arrapi.seerr.music' : 'arrapi.seerr.movies');
-	const sideWhatLower = (side: Side) => t(side === 'sonarr' ? 'arrapi.seerr.showsLower' : side === 'lidarr' ? 'arrapi.seerr.musicLower' : 'arrapi.seerr.moviesLower');
+	const sideWhat = (side: Side) => t(side === 'sonarr' ? 'arrapi.seerr.shows' : side === 'lidarr' ? 'arrapi.seerr.music' : side === 'seerr' ? 'frame.nav.requests' : 'arrapi.seerr.movies');
+	const sideWhatLower = (side: Exclude<Side, 'seerr'>) => t(side === 'sonarr' ? 'arrapi.seerr.showsLower' : side === 'lidarr' ? 'arrapi.seerr.musicLower' : 'arrapi.seerr.moviesLower');
+	// Seerr's own key is not one Seerr sends "{what} requests" with, so it asks as any API key does.
+	const removeQuestion = (side: Side) => side === 'seerr' ? t('arrapi.keys.revokeConfirm', { label: sideWord.seerr.app }) : t('arrapi.seerr.removeConfirm', { app: sideWord[side].app, what: sideWhatLower(side) });
 
 	let a = $state<Answer | null>(null);
 	const sent = $derived(pushedRows(a?.pushed));
@@ -75,7 +78,7 @@
 	}
 
 	async function removeKey(side: Side) {
-		if (!(await ask(t('arrapi.seerr.removeConfirm', { app: sideWord[side].app, what: sideWhatLower(side) }), { yes: t('ui.ask.remove'), danger: true }))) return;
+		if (!(await ask(removeQuestion(side), { yes: t('ui.ask.remove'), danger: true }))) return;
 		busy = 'del-' + side;
 		try {
 			await api.del(`/settings/old-app-api/keys/${side}`);
