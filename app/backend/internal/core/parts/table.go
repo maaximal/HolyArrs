@@ -701,6 +701,8 @@ var routeOwners = map[string]Owner{
 	"POST /lidarr/":   music,
 	"PUT /lidarr/":    music,
 	"DELETE /lidarr/": music,
+	"GET /seerr/":     wishlist, // the routes it calls check their own parts too
+	"POST /seerr/":    wishlist,
 
 	"GET /api/v1/settings/old-app-api":                Core,
 	"PUT /api/v1/settings/old-app-api":                Core,

@@ -76,6 +76,9 @@ type Deps struct {
 	// Downloads removes downloads as the Downloads page does. Nil, or nil
 	// returned, refuses a removal.
 	Downloads func() *downloads.Manager
+	// Inner returns the route chain below sign-in, which the Seerr side
+	// calls as the key's maker. Nil, or nil returned, answers 503.
+	Inner func() http.Handler
 	// SearchWait is how long a hand search waits for its results. Zero
 	// means 90 seconds.
 	SearchWait time.Duration
@@ -83,7 +86,7 @@ type Deps struct {
 
 type handler struct {
 	Deps
-	side    string // sonarr, radarr or lidarr
+	side    string // sonarr, radarr or lidarr (seerr has its own handler)
 	version string
 }
 

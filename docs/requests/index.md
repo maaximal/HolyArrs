@@ -28,5 +28,6 @@ Open **Requests** in the menu (`http://your-server:6262/requests`).
 - [Approve or decline](approving.md)
 - [Weekly limits and Request rules](settings.md)
 - [Report a problem](reports.md)
+- [Request apps and bots](request-bots.md)
 
 Outside lists and Plex watchlists can make requests for you. See [Ask for a title](asking.md#from-an-outside-list) and [Request rules](settings.md#plex-watchlists).

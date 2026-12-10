@@ -450,6 +450,15 @@ GET /radarr/ see
 GET /readyz see
 GET /release see
 GET /rootfolder see
+GET /seerr/ see
+GET /seerr/api/v1/auth/me see
+GET /seerr/api/v1/movie/{id} see
+GET /seerr/api/v1/request see
+GET /seerr/api/v1/request/{id} see
+GET /seerr/api/v1/search see
+GET /seerr/api/v1/settings/public see
+GET /seerr/api/v1/status see
+GET /seerr/api/v1/tv/{id} see
 GET /series see
 GET /series/lookup see
 GET /series/{id} see
@@ -769,6 +778,8 @@ POST /qualityprofile settings
 POST /radarr/ add
 POST /release add
 POST /seasonpass add
+POST /seerr/ add
+POST /seerr/api/v1/request add
 POST /series add
 POST /series/import add
 POST /sonarr/ add
