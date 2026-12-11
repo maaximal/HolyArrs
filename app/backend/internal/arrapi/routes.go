@@ -201,6 +201,7 @@ func (h *handler) common(mux *http.ServeMux) {
 	mux.HandleFunc("GET /history", h.history)
 	mux.HandleFunc("POST /history/failed/{id}", h.failGrab)
 	mux.HandleFunc("GET /downloadclient", h.listDownloadClients)
+	mux.HandleFunc("POST /downloadclient/test", h.testDownloadClient)
 	mux.HandleFunc("GET /downloadclient/{id}", h.getDownloadClient)
 	mux.HandleFunc("GET /diskspace", h.diskSpace)
 	mux.HandleFunc("GET /customfilter", h.customFilters)

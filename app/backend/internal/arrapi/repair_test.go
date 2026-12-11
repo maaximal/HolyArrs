@@ -4,6 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"slices"
 	"strings"
 	"testing"
 
@@ -216,5 +220,38 @@ func TestRepairEdges(t *testing.T) {
 	var state string
 	if err := r.st.Read().QueryRow("SELECT state FROM releases WHERE id = ?", rel).Scan(&state); err != nil || state != "chosen" {
 		t.Errorf("release state %q (%v), want chosen", state, err)
+	}
+}
+
+// InfiniDysk confirms a client is itself by having the Arr test it with a
+// marker in the URL base: the keyed call must arrive there, and only at the
+// Downloader's own host and port.
+func TestDownloadClientTestReachesTheDownloader(t *testing.T) {
+	r := newPhoneRig(t)
+	var hits []string
+	sab := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, q *http.Request) {
+		hits = append(hits, q.URL.Path+"?"+q.URL.Query().Get("mode"))
+		fmt.Fprint(w, `{"version":"4.5.0","queue":{"slots":[]}}`)
+	}))
+	defer sab.Close()
+	u, _ := url.Parse(sab.URL)
+	dl := r.exec(`INSERT INTO downloaders (created_at, created_by, updated_at, updated_by, name, adapter, protocol, url, allow_local_network)
+		VALUES (?, '{}', ?, '{}', 'InfiniDysk', 'sabnzbd', 'usenet', ?, 1)`, pinStamp, pinStamp, sab.URL+"/sab")
+	body := func(host string) string {
+		return fmt.Sprintf(`{"id":%d,"implementation":"Sabnzbd","fields":[{"name":"host","value":%q},{"name":"port","value":%s},
+			{"name":"useSsl","value":false},{"name":"urlBase","value":"/sab/mark123"},{"name":"apiKey","value":"********"}]}`, dl, host, u.Port())
+	}
+	if code, b := r.call("sonarr", "POST", "downloadclient/test", body(u.Hostname())); code != 200 {
+		t.Fatalf("test: %d %s", code, b)
+	}
+	if !slices.Contains(hits, "/sab/mark123/api?queue") {
+		t.Errorf("the keyed call did not reach the marked URL base: %v", hits)
+	}
+	hits = nil
+	if code, _ := r.call("sonarr", "POST", "downloadclient/test", body("elsewhere.example")); code != 400 || len(hits) != 0 {
+		t.Errorf("another host: %d, calls %v; want 400 and none", code, hits)
+	}
+	if code, _ := r.call("sonarr", "POST", "downloadclient/test", `{"id":999,"fields":[]}`); code != 400 {
+		t.Errorf("unknown Downloader: %d, want 400", code)
 	}
 }

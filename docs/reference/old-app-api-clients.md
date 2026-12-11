@@ -146,7 +146,7 @@ InfiniDysk can ask the Arr that imported a file for a replacement when the file 
 1. In HolyArrs, add InfiniDysk as a SABnzbd Downloader, so downloads go through it.
 2. In InfiniDysk, add a **Sonarr** instance with your HolyArrs address and `/sonarr`, and the Sonarr-side key. Add a **Radarr** instance with `/radarr` and the Radarr-side key.
 3. In HolyArrs, turn on **Let these apps delete files** in Settings > API. InfiniDysk deletes a broken file when no replacement comes in time; with the switch off, that step is refused.
-4. InfiniDysk should list HolyArrs' SABnzbd Downloader as its client. It may say it could not verify the client: HolyArrs does not run the client test InfiniDysk uses for that. Repair works without it.
+4. InfiniDysk should list HolyArrs' SABnzbd Downloader as its client and confirm it. It confirms it by having HolyArrs test the client at a changed URL base; HolyArrs sends the Downloader's key only to that Downloader's own host and port.
 
 When a file breaks, InfiniDysk finds the import in History by its download and file. It then marks the grab failed: HolyArrs turns that release down and searches the episodes or the movie again. If nothing is grabbed in time, InfiniDysk deletes the file and asks for a search itself.
 
