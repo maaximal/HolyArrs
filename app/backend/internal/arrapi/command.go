@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"slices"
 	"strings"
@@ -314,18 +315,75 @@ func jobRecord(j domain.Job, name string, body map[string]any) commandRecord {
 
 // getCommand polls a command by id. doneID always reads completed.
 // listCommands answers the old apps' list of commands with the Jobs a
-// command would have queued that are running now. Helmarr asks for it to
-// show what the server is busy with.
-func (h *handler) listCommands(w http.ResponseWriter, _ *http.Request) {
-	out := []any{}
+// command would have queued that are running now, and the slot searches
+// still waiting. Helmarr asks for it to show what the server is busy with;
+// InfiniDysk waits on a search that names its episodes or movie.
+func (h *handler) listCommands(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	var js []domain.Job
 	if h.Queue != nil {
-		for _, j := range h.Queue.Running() {
-			if name := jobCommandName(j.Kind, h.side); name != "" {
-				out = append(out, jobRecord(j, name, map[string]any{"name": name}))
+		js = h.Queue.Running()
+	}
+	queued, err := database.Select[domain.Job](ctx, h.Store.Read(), "jobs", "state = 'queued' AND kind = ? ORDER BY id LIMIT 500", jobs.KindSearchSlot)
+	if err != nil {
+		internalError(w, err)
+		return
+	}
+	js = append(js, queued...)
+	media, err := h.slotMedia(ctx, js)
+	if err != nil {
+		internalError(w, err)
+		return
+	}
+	out := []any{}
+	seen := map[int64]bool{}
+	for _, j := range js {
+		name := jobCommandName(j.Kind, h.side)
+		if name == "" || seen[j.ID] {
+			continue
+		}
+		seen[j.ID] = true
+		body := map[string]any{"name": name}
+		if j.Kind == jobs.KindSearchSlot {
+			var m mediafiles.SlotOwner
+			ok := j.Subject != nil
+			if ok {
+				m, ok = media[j.Subject.ID]
+			}
+			if !ok {
+				continue // a Slot of the other side
+			}
+			if h.side == "radarr" {
+				body["movieIds"] = []int64{m.Title}
+			} else {
+				body["episodeIds"], body["seriesId"] = []int64{m.Item}, m.Title
 			}
 		}
+		out = append(out, jobRecord(j, name, body))
 	}
 	writeJSON(w, http.StatusOK, out)
+}
+
+// slotMedia reads the item and Title behind each slot search Job's Slot,
+// for this side's Titles only.
+func (h *handler) slotMedia(ctx context.Context, js []domain.Job) (map[int64]mediafiles.SlotOwner, error) {
+	var ids []int64
+	for _, j := range js {
+		if j.Kind == jobs.KindSearchSlot && j.Subject != nil && j.Subject.Type == "slot" {
+			ids = append(ids, j.Subject.ID)
+		}
+	}
+	owners, err := mediafiles.SlotOwners(ctx, h.Store.Read(), ids)
+	if err != nil || len(owners) == 0 {
+		return owners, err
+	}
+	kinds, err := mediafiles.TitleKinds(ctx, h.Store.Read())
+	if err != nil {
+		return nil, err
+	}
+	kind := map[string]string{"sonarr": "show", "radarr": "movie"}[h.side]
+	maps.DeleteFunc(owners, func(_ int64, o mediafiles.SlotOwner) bool { return kinds[o.Title] != kind })
+	return owners, nil
 }
 
 func (h *handler) getCommand(w http.ResponseWriter, r *http.Request) {
@@ -359,6 +417,9 @@ func jobCommandName(kind, side string) string {
 	case jobs.KindSearchSlot, jobs.KindSearchSeason:
 		if side == "radarr" {
 			return "MoviesSearch"
+		}
+		if kind == jobs.KindSearchSlot {
+			return "EpisodeSearch"
 		}
 		return "SeriesSearch"
 	case jobs.KindSearchMissing:

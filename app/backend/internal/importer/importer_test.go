@@ -7,6 +7,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"syscall"
 	"testing"
@@ -260,6 +261,10 @@ func TestImportPlacesAndRecords(t *testing.T) {
 	}
 	if ps, _ := es[0].Data["paths"].([]any); len(ps) != 1 || !strings.Contains(ps[0].(map[string]any)["to"].(string), "Dune - Part Two (2024)") {
 		t.Fatalf("import event paths %+v", es[0].Data)
+	}
+	// The arr API reads which Slot each file went to (History rows per file).
+	if ps, _ := es[0].Data["paths"].([]any); ps[0].(map[string]any)["slots"] != strconv.FormatInt(*es[0].SlotID, 10) {
+		t.Fatalf("import event paths name no slot %+v", es[0].Data)
 	}
 	if _, err := im.Import(ctx, w.dlID, false, domain.System); err == nil {
 		t.Fatal("second import should fail")

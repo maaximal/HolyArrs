@@ -67,6 +67,24 @@ func EpisodeRows(ctx context.Context, q database.Lister, f EpisodeFilter) ([]med
 		where+" ORDER BY title_id, json_extract(numbers, '$.season'), json_extract(numbers, '$.episode')", f.Args...)
 }
 
+// ItemsOfMainFile lists the items a File holds in its title's main Version.
+func ItemsOfMainFile(ctx context.Context, q database.Lister, fileID int64) ([]int64, error) {
+	rows, err := q.QueryContext(ctx, `SELECT s.item_id FROM slots s JOIN versions v ON v.id = s.version_id AND v.is_main = 1 WHERE s.file_id = ?`, fileID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []int64
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		out = append(out, id)
+	}
+	return out, rows.Err()
+}
+
 // MainFileOfItems says which File each of the items holds in its title's main
 // Version; an item without a File is left out.
 func MainFileOfItems(ctx context.Context, q database.Lister, itemIDs []int64) (map[int64]int64, error) {

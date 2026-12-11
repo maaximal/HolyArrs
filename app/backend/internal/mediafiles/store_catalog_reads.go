@@ -310,6 +310,35 @@ func SlotsOfItem(ctx context.Context, q database.Lister, itemID int64) ([]Slot, 
 	return database.Select[Slot](ctx, q, "slots", "item_id = ? ORDER BY id", itemID)
 }
 
+// SlotOwner is the Item and Title a Slot belongs to.
+type SlotOwner struct{ Item, Title int64 }
+
+// SlotOwners is the Item and Title of each of these Slots, by Slot id.
+func SlotOwners(ctx context.Context, q database.Lister, slotIDs []int64) (map[int64]SlotOwner, error) {
+	out := map[int64]SlotOwner{}
+	if len(slotIDs) == 0 {
+		return out, nil
+	}
+	in, err := json.Marshal(slotIDs)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := q.QueryContext(ctx, "SELECT s.id, i.id, i.title_id FROM slots s JOIN items i ON i.id = s.item_id WHERE s.id IN (SELECT value FROM json_each(?))", string(in))
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id int64
+		var o SlotOwner
+		if err := rows.Scan(&id, &o.Item, &o.Title); err != nil {
+			return nil, err
+		}
+		out[id] = o
+	}
+	return out, rows.Err()
+}
+
 // SlotItems is the Item of each of these Slots, by Slot id.
 func SlotItems(ctx context.Context, q database.Lister, slotIDs []int64) (map[int64]int64, error) {
 	out := map[int64]int64{}

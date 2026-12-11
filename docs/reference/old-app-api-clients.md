@@ -1,6 +1,6 @@
 ---
 title: Old-app API clients
-description: Connect Seerr, Overseerr, Agregarr, Bazarr, Prowlarr, Unpackerr, Homepage and Helmarr to HolyArrs step by step.
+description: Connect Seerr, Overseerr, Agregarr, Bazarr, Prowlarr, Unpackerr, InfiniDysk, Homepage and Helmarr to HolyArrs step by step.
 level: Expert
 sidebar: { order: 2 }
 ---
@@ -138,6 +138,19 @@ The key's maker must be allowed to change settings and manage the Library, or Pr
 You don't need it. HolyArrs unpacks RAR sets itself during import, and imports only the files the download listed, so files Unpackerr unpacks beside them are never imported.
 
 If you run it anyway, point its Sonarr and Radarr entries at `/sonarr` and `/radarr` with the keys. It reads the download list: a finished download waiting for import shows as completed with its folder; after import it leaves the list. Unpackerr changes nothing in HolyArrs.
+
+## InfiniDysk
+
+InfiniDysk can ask the Arr that imported a file for a replacement when the file loses articles on Usenet. With HolyArrs, that Arr is HolyArrs.
+
+1. In HolyArrs, add InfiniDysk as a SABnzbd Downloader, so downloads go through it.
+2. In InfiniDysk, add a **Sonarr** instance with your HolyArrs address and `/sonarr`, and the Sonarr-side key. Add a **Radarr** instance with `/radarr` and the Radarr-side key.
+3. In HolyArrs, turn on **Let these apps delete files** in Settings > API. InfiniDysk deletes a broken file when no replacement comes in time; with the switch off, that step is refused.
+4. InfiniDysk should list HolyArrs' SABnzbd Downloader as its client. It may say it could not verify the client: HolyArrs does not run the client test InfiniDysk uses for that. Repair works without it.
+
+When a file breaks, InfiniDysk finds the import in History by its download and file. It then marks the grab failed: HolyArrs turns that release down and searches the episodes or the movie again. If nothing is grabbed in time, InfiniDysk deletes the file and asks for a search itself.
+
+Episodes from season packs imported before HolyArrs kept the episode of each file cannot be matched. InfiniDysk reports those files as not owned by any Arr.
 
 ## Helmarr
 

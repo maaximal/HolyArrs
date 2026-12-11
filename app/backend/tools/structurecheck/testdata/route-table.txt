@@ -354,6 +354,8 @@ GET /customformat/{id} auth=unlisted scope=admin assurance=false part=-
 GET /delayprofile auth=unlisted scope=admin assurance=false part=-
 GET /delayprofile/{id} auth=unlisted scope=admin assurance=false part=-
 GET /diskspace auth=unlisted scope=admin assurance=false part=-
+GET /downloadclient auth=unlisted scope=admin assurance=false part=-
+GET /downloadclient/{id} auth=unlisted scope=admin assurance=false part=-
 GET /episode auth=unlisted scope=admin assurance=false part=-
 GET /episode/{id} auth=unlisted scope=admin assurance=false part=-
 GET /episodefile auth=unlisted scope=admin assurance=false part=-
@@ -676,6 +678,7 @@ POST /api/v1/users/{id}/two-factor/reset auth=users scope=admin assurance=true p
 POST /command auth=unlisted scope=admin assurance=false part=-
 POST /customformat auth=unlisted scope=admin assurance=false part=-
 POST /delayprofile auth=unlisted scope=admin assurance=false part=-
+POST /history/failed/{id} auth=unlisted scope=admin assurance=false part=-
 POST /indexer auth=unlisted scope=admin assurance=false part=-
 POST /indexer/test auth=unlisted scope=admin assurance=false part=-
 POST /lidarr/ auth=manage_library scope=compat assurance=false part=music
