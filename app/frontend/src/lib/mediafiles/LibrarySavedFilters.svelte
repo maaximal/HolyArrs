@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Button from '#lib/ui/Button.svelte';
 	import Chip from '#lib/ui/Chip.svelte';
-	import type { FilterState, SavedFilter } from './table.ts';
+	import { sameFilter, type FilterState, type SavedFilter } from './table.ts';
 	import { t } from '#lib/core/i18n/i18n.svelte.ts';
 
 	type Props = {
@@ -17,7 +17,6 @@
 	};
 	let { sheet = false, saved, filter, filtersOn, canSave, applySaved, forget, clearFilters, openSave }: Props = $props();
 
-	const sameFilter = (a: FilterState, b: FilterState) => a.status === b.status && a.kept === b.kept && a.asker === b.asker && a.series === b.series && (a.codec ?? '') === (b.codec ?? '') && !!a.subs === !!b.subs;
 </script>
 
 {#if sheet}

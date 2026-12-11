@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TitleView } from '../core/types.ts';
-import { activeCount, applyLayout, bulkSearchBody, chosenColumns, columnsFor, columnSort, fitColumns, filterCounts, loadColumns, loadSaved, moveColumn, noFilter, passes, saveColumns, saveSaved, sortLabel, sortLabels, sortsFor, sortTitles, startDir, statusCount, tableMinWidth, type FilterContext } from './table.ts';
+import { activeCount, applyLayout, bulkSearchBody, chosenColumns, columnsFor, columnSort, fitColumns, filterCounts, loadColumns, loadSaved, moveColumn, noFilter, passes, sameFilter, saveColumns, saveSaved, sortLabel, sortLabels, sortsFor, sortTitles, startDir, statusCount, tableMinWidth, type FilterContext } from './table.ts';
 
 function memory() {
 	const m = new Map<string, string>();
@@ -158,6 +158,15 @@ describe('filter counts', () => {
 		expect(Object.fromEntries(c.codecs)).toEqual({ h264: 1 });
 		expect(c.subs).toBe(1);
 	});
+	it('filters titles by library folder', () => {
+		const films = [movie(30, 'A', { library_folder_id: 1 }), movie(31, 'B', { library_folder_id: 2 }), movie(32, 'C', { library_folder_id: 2 })];
+		expect(films.filter((t) => passes(t, { ...noFilter, folder: 2 }, ctx)).map((t) => t.id)).toEqual([31, 32]);
+		expect(Object.fromEntries(filterCounts(films, { ...noFilter, folder: 2 }, ctx).folders)).toEqual({ 1: 1, 2: 2 });
+		expect(activeCount({ ...noFilter, folder: 2 })).toBe(1);
+		expect(sameFilter({ ...noFilter, folder: 2 }, { ...noFilter, folder: 2 })).toBe(true);
+		expect(sameFilter(noFilter, { ...noFilter, folder: 2 })).toBe(false);
+		expect(sameFilter(noFilter, { ...noFilter, watched: true })).toBe(false);
+	});
 	it('filters titles anybody watched, and ignores the filter until that list is known', () => {
 		const films = [movie(20, 'Seen'), movie(21, 'Unseen')];
 		const any: FilterContext = { ...ctx, watchedAnyone: (t) => t.id === 20 };
@@ -172,7 +181,7 @@ describe('saved filters', () => {
 	it('round-trip per member and library, filling choices added later', () => {
 		const store = memory();
 		saveSaved(3, 'show', [{ name: 'Missing, kept', filter: { ...noFilter, status: 'missing', kept: 'on' } }], store);
-		expect(loadSaved(3, 'show', store)).toEqual([{ name: 'Missing, kept', filter: { status: 'missing', kept: 'on', asker: 'anyone', series: 0, codec: '', subs: false, watched: false } }]);
+		expect(loadSaved(3, 'show', store)).toEqual([{ name: 'Missing, kept', filter: { status: 'missing', kept: 'on', asker: 'anyone', series: 0, codec: '', subs: false, watched: false, folder: 0 } }]);
 		expect(loadSaved(3, 'movie', store)).toEqual([]);
 		store.setItem('holyarrs.library-filters.3.movie', JSON.stringify([{ name: 'Old', filter: { status: 'have' } }, { bad: 1 }]));
 		expect(loadSaved(3, 'movie', store)).toEqual([{ name: 'Old', filter: { ...noFilter, status: 'have' } }]);
