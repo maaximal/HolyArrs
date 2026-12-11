@@ -18,6 +18,7 @@
 		counts: ReturnType<typeof filterCounts>;
 		askers: { id: number; name: string }[];
 		series: MovieCollection[];
+		folders: { id: number; path: string; label: string }[];
 		subsTitles: Set<number> | null;
 		anyoneWatched: Set<number> | null;
 		loaded: boolean;
@@ -35,10 +36,12 @@
 		syncUrl: () => void;
 		onclose: () => void;
 	};
-	let { kind, sort, filter, counts, askers, series, subsTitles, anyoneWatched, loaded, myId, canManage, anyPart, deletedCount, groupSets = $bindable(), phone, view, sizeItems, foot, setSort, setFilter, syncUrl, onclose }: Props = $props();
+	let { kind, sort, filter, counts, askers, series, folders, subsTitles, anyoneWatched, loaded, myId, canManage, anyPart, deletedCount, groupSets = $bindable(), phone, view, sizeItems, foot, setSort, setFilter, syncUrl, onclose }: Props = $props();
 
 	// Counts stay blank until the Library has loaded, so a 0 only ever means 0.
 	const countHint = (n: number) => (loaded ? String(n) : undefined);
+	// Only folders holding titles of the kind shown; a single one has nothing to pick between.
+	const kindFolders = $derived(folders.filter((f) => counts.folders.has(f.id) || filter.folder === f.id));
 </script>
 
 {#snippet sfRow(label: string, on: boolean, pick: () => void, hint = '', extra = '')}
@@ -98,6 +101,12 @@
 			<h3 class="sf-h">{t('mediafiles.watched.all')}</h3>
 			<div class="sf-chips">
 				<Chip label={t('mediafiles.watched.byAnyone')} icon="check" count={counts.watched} selected={!!filter.watched} onclick={() => setFilter({ watched: !filter.watched })} />
+			</div>
+		{/if}
+		{#if kindFolders.length > 1 || filter.folder}
+			<h3 class="sf-h">{t('library.import.libraryFolders')}</h3>
+			<div class="sf-chips">
+				{#each kindFolders as f (f.id)}<Chip label={f.label || f.path} icon="folder" count={loaded ? (counts.folders.get(f.id) ?? 0) : undefined} selected={filter.folder === f.id} onclick={() => setFilter({ folder: filter.folder === f.id ? 0 : f.id })} />{/each}
 			</div>
 		{/if}
 		{#if (kind === 'movie' || kind === 'all') && series.length}

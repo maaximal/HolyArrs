@@ -162,6 +162,7 @@ export { rememberSearch } from './title-defaults.ts';
 export { savePosterDetail } from './poster.ts';
 export { savePosterDates } from './poster.ts';
 export { saveSaved } from './table.ts';
+export { sameFilter } from './table.ts';
 export { score } from './organise.ts';
 export { secondVersion } from './library.ts';
 export { staleWhileImporting } from './library.ts';
