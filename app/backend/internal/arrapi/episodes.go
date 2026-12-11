@@ -110,8 +110,8 @@ func idsParam(r *http.Request, name string) []int64 {
 	return out
 }
 
-// listEpisodes needs seriesId, with an optional seasonNumber, or
-// episodeIds. With neither it answers 400.
+// listEpisodes needs seriesId, with an optional seasonNumber,
+// episodeFileId or episodeIds. With none it answers 400.
 func (h *handler) listEpisodes(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	if sid := query(r, "seriesId"); sid != "" {
@@ -141,7 +141,32 @@ func (h *handler) listEpisodes(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, out)
 		return
 	}
-	if ids := idsParam(r, "episodeIds"); len(ids) > 0 {
+	ids := idsParam(r, "episodeIds")
+	if fid := atoi64(query(r, "episodeFileId")); fid > 0 {
+		// The episodes a file holds, as episodeFileId on each episode names it.
+		held, err := library.ItemsOfMainFile(ctx, h.Store.Read(), fid)
+		if err != nil {
+			internalError(w, err)
+			return
+		}
+		if len(ids) > 0 {
+			held = slices.DeleteFunc(held, func(id int64) bool { return !slices.Contains(ids, id) })
+		}
+		out := []episode{}
+		if len(held) > 0 {
+			out, err = h.episodesWhere(ctx, "id IN "+idList(held))
+		}
+		if err == nil {
+			err = h.include(ctx, r, out)
+		}
+		if err != nil {
+			internalError(w, err)
+			return
+		}
+		writeJSON(w, http.StatusOK, out)
+		return
+	}
+	if len(ids) > 0 {
 		out, err := h.episodesWhere(ctx, "id IN "+idList(ids))
 		if err == nil {
 			err = h.include(ctx, r, out)
@@ -153,7 +178,7 @@ func (h *handler) listEpisodes(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, out)
 		return
 	}
-	message(w, http.StatusBadRequest, "send seriesId or episodeIds")
+	message(w, http.StatusBadRequest, "send seriesId, episodeFileId or episodeIds")
 }
 
 // monitorEpisodes switches episodes on or off. Every id must be an

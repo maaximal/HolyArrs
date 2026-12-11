@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strconv"
+	"strings"
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/mediafiles"
 
@@ -97,10 +98,16 @@ func PathTooLong(p string) string {
 	return ""
 }
 
+// planPaths lists an Import's files for its Event. slots names the Slots
+// each file went to, so the arr API can tell which episode a file holds.
 func planPaths(plan []mediafiles.PlanStep) []map[string]string {
 	out := []map[string]string{}
 	for _, st := range plan {
-		out = append(out, map[string]string{"from": st.SourceFile, "to": st.TargetPath, "method": st.Method})
+		slots := make([]string, 0, len(st.TargetSlotIDs))
+		for _, id := range st.TargetSlotIDs {
+			slots = append(slots, strconv.FormatInt(id, 10))
+		}
+		out = append(out, map[string]string{"from": st.SourceFile, "to": st.TargetPath, "method": st.Method, "slots": strings.Join(slots, ",")})
 	}
 	return out
 }

@@ -159,7 +159,7 @@ The import that follows:
   "text": "Import done: 1 placed by hardlink\nfrom: Arrival.2016.1080p.WEB",
   "at": "2025-01-01T18:04:11Z",
   "movie": { "id": 12, "name": "Arrival", "year": 2016, "tmdb": "329865", "imdb": "tt2543164" },
-  "data": { "from": "Arrival.2016.1080p.WEB", "paths": [{ "from": "Arrival.2016.1080p.WEB.mkv", "to": "Arrival (2016).mkv", "method": "hardlink" }] }
+  "data": { "from": "Arrival.2016.1080p.WEB", "paths": [{ "from": "Arrival.2016.1080p.WEB.mkv", "to": "Arrival (2016).mkv", "method": "hardlink", "slots": "31" }] }
 }
 ```
 

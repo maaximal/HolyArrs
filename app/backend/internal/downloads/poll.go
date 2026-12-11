@@ -556,6 +556,10 @@ func (m *Manager) stateMoved(ctx context.Context, from string, d *domain.Downloa
 	}
 }
 
+// IsActive reports whether a download in this state is still with its
+// client, so it can be failed or removed.
+func IsActive(state string) bool { return isActive(state) }
+
 func isActive(state string) bool {
 	switch state {
 	case "sent", "queued", "downloading", "stalled", "paused":
