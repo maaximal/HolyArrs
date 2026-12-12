@@ -46,7 +46,9 @@ describe('motion', () => {
 		const start = vi.fn((cb: () => Promise<void> | void) => void cb());
 		expect(navigateWithTransition({ ...nav, from: { url: new URL('http://x/settings') }, to: { url: new URL('http://x/settings/api') } }, { startViewTransition: start })).toBeUndefined();
 		expect(navigateWithTransition(nav, { startViewTransition: start })).toBeUndefined();
-		const p = navigateWithTransition({ ...nav, to: { url: new URL('http://x/b') } }, { startViewTransition: start });
+		// A long page (a large Library list) changes without the fade.
+		expect(navigateWithTransition({ ...nav, to: { url: new URL('http://x/b') } }, { startViewTransition: start }, true)).toBeUndefined();
+		const p = navigateWithTransition({ ...nav, to: { url: new URL('http://x/b') } }, { startViewTransition: start }, false);
 		expect(p).toBeInstanceOf(Promise);
 		await p;
 		expect(start).toHaveBeenCalledTimes(1);
