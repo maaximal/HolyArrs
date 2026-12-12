@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "Pomijaj proxy dla adresów lokalnych",
 	"settings.thisApp.proxyBypassLocalHint": "Ten komputer i sieć domowa łączą się bezpośrednio",
 	"settings.thisApp.proxySaved": "Proxy zapisane",
-	"settings.thisApp.proxyOffSaved": "Proxy wyłączone"
+	"settings.thisApp.proxyOffSaved": "Proxy wyłączone",
+	"settings.thisApp.skipLongFade": "Pomiń przenikanie na długich stronach",
+	"settings.thisApp.skipLongFadeHint": "Szybciej otwiera tytuły z dużej biblioteki, zwłaszcza w Safari",
+	"settings.thisApp.fadeSaved": "Przenikanie stron zapisane"
 }

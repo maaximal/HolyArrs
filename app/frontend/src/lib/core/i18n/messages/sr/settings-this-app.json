@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "Zaobiđi proksi za lokalne adrese",
 	"settings.thisApp.proxyBypassLocalHint": "Ovaj računar i kućna mreža se povezuju direktno",
 	"settings.thisApp.proxySaved": "Proksi sačuvan",
-	"settings.thisApp.proxyOffSaved": "Proksi isključen"
+	"settings.thisApp.proxyOffSaved": "Proksi isključen",
+	"settings.thisApp.skipLongFade": "Прескочи претапање на дугим страницама",
+	"settings.thisApp.skipLongFadeHint": "Брже отвара наслове из велике библиотеке, нарочито у Safari-ју",
+	"settings.thisApp.fadeSaved": "Претапање страница сачувано"
 }

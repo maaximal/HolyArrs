@@ -51,5 +51,8 @@
 "settings.thisApp.proxyBypassLocal": "ローカルアドレスにはプロキシを使わない",
 "settings.thisApp.proxyBypassLocalHint": "このマシンとホームネットワークには直接接続します",
 "settings.thisApp.proxySaved": "プロキシを保存しました",
-"settings.thisApp.proxyOffSaved": "プロキシをオフにしました"
+"settings.thisApp.proxyOffSaved": "プロキシをオフにしました",
+"settings.thisApp.skipLongFade": "長いページではフェードを省く",
+"settings.thisApp.skipLongFadeHint": "大きなライブラリからタイトルを速く開きます(主に Safari)",
+"settings.thisApp.fadeSaved": "ページのフェードを保存しました"
 }

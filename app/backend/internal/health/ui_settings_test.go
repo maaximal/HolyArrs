@@ -148,3 +148,33 @@ func TestUISettingsLogLevel(t *testing.T) {
 		t.Fatalf("refused changes altered it: %q / %s", got, logs.CurrentLevel())
 	}
 }
+
+// route: PUT /api/v1/settings/ui
+// "Skip the fade on long pages" is on until turned off, and saves both ways.
+func TestSkipLongPageFadeSetting(t *testing.T) {
+	t.Parallel()
+	st, err := database.Open(t.TempDir(), database.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = st.Close() })
+	h := &UIHandlers{Store: st, Actor: func(*http.Request) domain.Actor { return domain.System }}
+	if !UISettingsOf(t.Context(), st).SkipLongPageFade {
+		t.Fatal("skipping the fade on long pages should be on by default")
+	}
+	for _, step := range []struct {
+		body string
+		want bool
+	}{
+		{`{"skip_long_page_fade":false}`, false},
+		{`{"autoplay_trailers":false}`, false},
+		{`{"skip_long_page_fade":true}`, true},
+	} {
+		w := httptest.NewRecorder()
+		h.put(w, httptest.NewRequest("PUT", "/api/v1/settings/ui", strings.NewReader(step.body)))
+		var got UISettings
+		if err := json.Unmarshal(w.Body.Bytes(), &got); w.Code != http.StatusOK || err != nil || got.SkipLongPageFade != step.want {
+			t.Fatalf("PUT %s returned %d %s, want skip_long_page_fade=%t", step.body, w.Code, w.Body, step.want)
+		}
+	}
+}

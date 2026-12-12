@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "Langkau proksi untuk alamat setempat",
 	"settings.thisApp.proxyBypassLocalHint": "Mesin ini dan rangkaian rumah anda bersambung terus",
 	"settings.thisApp.proxySaved": "Proksi disimpan",
-	"settings.thisApp.proxyOffSaved": "Proksi dimatikan"
+	"settings.thisApp.proxyOffSaved": "Proksi dimatikan",
+	"settings.thisApp.skipLongFade": "Langkau pudar pada halaman panjang",
+	"settings.thisApp.skipLongFadeHint": "Membuka tajuk daripada Pustaka besar dengan lebih pantas, terutamanya dalam Safari",
+	"settings.thisApp.fadeSaved": "Pudar halaman disimpan"
 }

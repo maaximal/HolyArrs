@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "Jäta puhverserver kohalike aadresside puhul vahele",
 	"settings.thisApp.proxyBypassLocalHint": "See masin ja sinu koduvõrk ühenduvad otse",
 	"settings.thisApp.proxySaved": "Puhverserver salvestatud",
-	"settings.thisApp.proxyOffSaved": "Puhverserver väljas"
+	"settings.thisApp.proxyOffSaved": "Puhverserver väljas",
+	"settings.thisApp.skipLongFade": "Jäta pikkadel lehtedel hajutus vahele",
+	"settings.thisApp.skipLongFadeHint": "Avab suure kogu pealkirjad kiiremini, eriti Safaris",
+	"settings.thisApp.fadeSaved": "Lehe hajutus salvestatud"
 }

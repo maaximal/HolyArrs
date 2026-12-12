@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "ข้ามพร็อกซีสำหรับที่อยู่ภายใน",
 	"settings.thisApp.proxyBypassLocalHint": "เครื่องนี้และเครือข่ายในบ้านเชื่อมต่อโดยตรง",
 	"settings.thisApp.proxySaved": "บันทึกพร็อกซีแล้ว",
-	"settings.thisApp.proxyOffSaved": "ปิดพร็อกซีแล้ว"
+	"settings.thisApp.proxyOffSaved": "ปิดพร็อกซีแล้ว",
+	"settings.thisApp.skipLongFade": "ข้ามการเฟดในหน้ายาว",
+	"settings.thisApp.skipLongFadeHint": "เปิดเรื่องจากคลังขนาดใหญ่ได้เร็วขึ้น โดยเฉพาะใน Safari",
+	"settings.thisApp.fadeSaved": "บันทึกการเฟดหน้าแล้ว"
 }

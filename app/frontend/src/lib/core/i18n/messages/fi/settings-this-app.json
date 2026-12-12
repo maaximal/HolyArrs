@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "Ohita välityspalvelin paikallisille osoitteille",
 	"settings.thisApp.proxyBypassLocalHint": "Tämä kone ja kotiverkkosi yhdistävät suoraan",
 	"settings.thisApp.proxySaved": "Välityspalvelin tallennettu",
-	"settings.thisApp.proxyOffSaved": "Välityspalvelin pois"
+	"settings.thisApp.proxyOffSaved": "Välityspalvelin pois",
+	"settings.thisApp.skipLongFade": "Ohita häivytys pitkillä sivuilla",
+	"settings.thisApp.skipLongFadeHint": "Avaa nimikkeet suuresta kirjastosta nopeammin, etenkin Safarissa",
+	"settings.thisApp.fadeSaved": "Sivun häivytys tallennettu"
 }

@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "Laktawan ang proxy para sa mga lokal na address",
 	"settings.thisApp.proxyBypassLocalHint": "Direktang kumokonekta ang makinang ito at ang home network mo",
 	"settings.thisApp.proxySaved": "Na-save ang proxy",
-	"settings.thisApp.proxyOffSaved": "Naka-off ang proxy"
+	"settings.thisApp.proxyOffSaved": "Naka-off ang proxy",
+	"settings.thisApp.skipLongFade": "Laktawan ang fade sa mahahabang pahina",
+	"settings.thisApp.skipLongFadeHint": "Mas mabilis na nagbubukas ng mga title mula sa malaking Library, lalo na sa Safari",
+	"settings.thisApp.fadeSaved": "Na-save ang page fade"
 }

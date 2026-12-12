@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "Aplenkti tarpinį serverį vietiniams adresams",
 	"settings.thisApp.proxyBypassLocalHint": "Šis kompiuteris ir namų tinklas jungiasi tiesiogiai",
 	"settings.thisApp.proxySaved": "Tarpinis serveris išsaugotas",
-	"settings.thisApp.proxyOffSaved": "Tarpinis serveris išjungtas"
+	"settings.thisApp.proxyOffSaved": "Tarpinis serveris išjungtas",
+	"settings.thisApp.skipLongFade": "Praleisti išblukimą ilguose puslapiuose",
+	"settings.thisApp.skipLongFadeHint": "Greičiau atidaro pavadinimus iš didelės bibliotekos, ypač Safari",
+	"settings.thisApp.fadeSaved": "Puslapio išblukimas išsaugotas"
 }

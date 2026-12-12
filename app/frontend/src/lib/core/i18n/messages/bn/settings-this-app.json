@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "স্থানীয় ঠিকানার জন্য প্রক্সি এড়ান",
 	"settings.thisApp.proxyBypassLocalHint": "এই মেশিন ও আপনার হোম নেটওয়ার্ক সরাসরি যুক্ত হয়",
 	"settings.thisApp.proxySaved": "প্রক্সি সংরক্ষিত",
-	"settings.thisApp.proxyOffSaved": "প্রক্সি বন্ধ"
+	"settings.thisApp.proxyOffSaved": "প্রক্সি বন্ধ",
+	"settings.thisApp.skipLongFade": "লম্বা পেজে ফেড বাদ দিন",
+	"settings.thisApp.skipLongFadeHint": "বড় লাইব্রেরি থেকে টাইটেল দ্রুত খোলে, বিশেষ করে Safari-তে",
+	"settings.thisApp.fadeSaved": "পেজ ফেড সেভ হয়েছে"
 }

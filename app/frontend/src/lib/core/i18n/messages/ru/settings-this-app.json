@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "Не использовать прокси для локальных адресов",
 	"settings.thisApp.proxyBypassLocalHint": "Этот компьютер и домашняя сеть подключаются напрямую",
 	"settings.thisApp.proxySaved": "Прокси сохранён",
-	"settings.thisApp.proxyOffSaved": "Прокси выключен"
+	"settings.thisApp.proxyOffSaved": "Прокси выключен",
+	"settings.thisApp.skipLongFade": "Без затухания на длинных страницах",
+	"settings.thisApp.skipLongFadeHint": "Быстрее открывает тайтлы из большой библиотеки, особенно в Safari",
+	"settings.thisApp.fadeSaved": "Затухание страниц сохранено"
 }

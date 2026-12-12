@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "本地地址不使用代理",
 	"settings.thisApp.proxyBypassLocalHint": "本机和家庭网络直接连接",
 	"settings.thisApp.proxySaved": "代理已保存",
-	"settings.thisApp.proxyOffSaved": "代理已关闭"
+	"settings.thisApp.proxyOffSaved": "代理已关闭",
+	"settings.thisApp.skipLongFade": "长页面不使用淡入淡出",
+	"settings.thisApp.skipLongFadeHint": "更快打开大型媒体库中的条目,尤其是在 Safari 中",
+	"settings.thisApp.fadeSaved": "页面淡入淡出已保存"
 }

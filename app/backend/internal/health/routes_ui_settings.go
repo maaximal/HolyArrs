@@ -28,6 +28,8 @@ const (
 	// SettingSigninLibraryArt is "Show Library art on the sign-in page".
 	SettingSigninLibraryArt = "signin_library_art"
 	settingDiscreetSignin   = "discreet_signin"
+	// settingSkipLongFade is "Skip the fade on long pages".
+	settingSkipLongFade = "skip_long_page_fade"
 )
 
 // UIHandlers serves GET and PUT /settings/ui. SetArtworkCap (may be nil)
@@ -55,6 +57,10 @@ type UISettings struct {
 	// titles first). Off shows trending titles only. Default off.
 	SigninLibraryArt bool `json:"signin_library_art"`
 	DiscreetSignin   bool `json:"discreet_signin"`
+	// SkipLongPageFade changes pages without the fade when leaving a very
+	// long page (a large Library list), where the fade is slow in Safari.
+	// Default on.
+	SkipLongPageFade bool `json:"skip_long_page_fade"`
 	// ArtworkCacheGB is the picture cache's size: 1, 2, 5, 10 or 20 GB.
 	// Default 5 (decision 0002).
 	ArtworkCacheGB int `json:"artwork_cache_gb"`
@@ -103,8 +109,9 @@ func UISettingsOf(ctx context.Context, st *database.Store) UISettings {
 	}
 	k := database.ReadHistoryKeep(ctx, st.Read())
 	ll, _ := database.Setting(ctx, st.Read(), "this_app", settingLogLevel)
+	f, _ := database.Setting(ctx, st.Read(), "this_app", settingSkipLongFade)
 	lvl, _ := logs.ParseLevel(ll)
-	return UISettings{LogLevel: lvl, AutoplayTrailers: v != "off", SigninLibraryArt: l == "on", DiscreetSignin: DiscreetSigninOn(ctx, st), ArtworkCacheGB: gb,
+	return UISettings{LogLevel: lvl, AutoplayTrailers: v != "off", SigninLibraryArt: l == "on", DiscreetSignin: DiscreetSigninOn(ctx, st), SkipLongPageFade: f != "off", ArtworkCacheGB: gb,
 		HistoryRoutineDays: k.RoutineDays, HistoryOtherDays: k.OtherDays, CountInstall: CountInstall(ctx, st.Read())}
 }
 
@@ -128,6 +135,7 @@ func (h *UIHandlers) put(w http.ResponseWriter, r *http.Request) {
 		AutoplayTrailers *bool   `json:"autoplay_trailers"`
 		SigninLibraryArt *bool   `json:"signin_library_art"`
 		DiscreetSignin   *bool   `json:"discreet_signin"`
+		SkipLongFade     *bool   `json:"skip_long_page_fade"`
 		ArtworkCacheGB   *int    `json:"artwork_cache_gb"`
 		RoutineDays      *int    `json:"history_routine_days"`
 		OtherDays        *int    `json:"history_other_days"`
@@ -196,6 +204,7 @@ func (h *UIHandlers) put(w http.ResponseWriter, r *http.Request) {
 		settingAutoplay:         in.AutoplayTrailers,
 		SettingSigninLibraryArt: in.SigninLibraryArt,
 		settingDiscreetSignin:   in.DiscreetSignin,
+		settingSkipLongFade:     in.SkipLongFade,
 		settingCountryCount:     in.CountInstall,
 	} {
 		if on == nil {

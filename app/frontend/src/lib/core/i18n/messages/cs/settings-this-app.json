@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "Obejít proxy pro místní adresy",
 	"settings.thisApp.proxyBypassLocalHint": "Tento počítač a domácí síť se připojují přímo",
 	"settings.thisApp.proxySaved": "Proxy uloženo",
-	"settings.thisApp.proxyOffSaved": "Proxy vypnuto"
+	"settings.thisApp.proxyOffSaved": "Proxy vypnuto",
+	"settings.thisApp.skipLongFade": "Bez prolínání u dlouhých stránek",
+	"settings.thisApp.skipLongFadeHint": "Otevírá tituly z velké knihovny rychleji, hlavně v Safari",
+	"settings.thisApp.fadeSaved": "Prolínání stránek uloženo"
 }

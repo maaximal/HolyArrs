@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "Не використовувати проксі для локальних адрес",
 	"settings.thisApp.proxyBypassLocalHint": "Цей комп’ютер і домашня мережа з’єднуються напряму",
 	"settings.thisApp.proxySaved": "Проксі збережено",
-	"settings.thisApp.proxyOffSaved": "Проксі вимкнено"
+	"settings.thisApp.proxyOffSaved": "Проксі вимкнено",
+	"settings.thisApp.skipLongFade": "Без згасання на довгих сторінках",
+	"settings.thisApp.skipLongFadeHint": "Швидше відкриває тайтли з великої бібліотеки, особливо в Safari",
+	"settings.thisApp.fadeSaved": "Згасання сторінок збережено"
 }

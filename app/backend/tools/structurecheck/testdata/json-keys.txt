@@ -1987,6 +1987,7 @@ skip
 skip_free_space_check
 skip_linked
 skip_login_local_network
+skip_long_page_fade
 skip_on_services
 skip_wait_at_good_enough
 skipped

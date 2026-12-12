@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "Παράκαμψη για τοπικές διευθύνσεις",
 	"settings.thisApp.proxyBypassLocalHint": "Αυτό το μηχάνημα και το οικιακό δίκτυο συνδέονται απευθείας",
 	"settings.thisApp.proxySaved": "Ο διακομιστής μεσολάβησης αποθηκεύτηκε",
-	"settings.thisApp.proxyOffSaved": "Ο διακομιστής μεσολάβησης απενεργοποιήθηκε"
+	"settings.thisApp.proxyOffSaved": "Ο διακομιστής μεσολάβησης απενεργοποιήθηκε",
+	"settings.thisApp.skipLongFade": "Παράλειψη σβησίματος σε μεγάλες σελίδες",
+	"settings.thisApp.skipLongFadeHint": "Ανοίγει τίτλους από μεγάλη Βιβλιοθήκη πιο γρήγορα, κυρίως στο Safari",
+	"settings.thisApp.fadeSaved": "Το σβήσιμο σελίδας αποθηκεύτηκε"
 }

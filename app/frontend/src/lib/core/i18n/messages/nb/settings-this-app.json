@@ -51,5 +51,8 @@
 "settings.thisApp.proxyBypassLocal": "Hopp over proxyen for lokale adresser",
 "settings.thisApp.proxyBypassLocalHint": "Denne maskinen og hjemmenettet ditt kobler til direkte",
 "settings.thisApp.proxySaved": "Proxy lagret",
-"settings.thisApp.proxyOffSaved": "Proxy av"
+"settings.thisApp.proxyOffSaved": "Proxy av",
+"settings.thisApp.skipLongFade": "Hopp over overgangen på lange sider",
+"settings.thisApp.skipLongFadeHint": "Åpner titler fra et stort bibliotek raskere, særlig i Safari",
+"settings.thisApp.fadeSaved": "Sideovergang lagret"
 }

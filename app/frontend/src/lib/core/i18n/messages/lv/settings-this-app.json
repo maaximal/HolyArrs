@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "Apiet starpniekserveri vietējām adresēm",
 	"settings.thisApp.proxyBypassLocalHint": "Šī iekārta un jūsu mājas tīkls savienojas tieši",
 	"settings.thisApp.proxySaved": "Starpniekserveris saglabāts",
-	"settings.thisApp.proxyOffSaved": "Starpniekserveris izslēgts"
+	"settings.thisApp.proxyOffSaved": "Starpniekserveris izslēgts",
+	"settings.thisApp.skipLongFade": "Izlaist izgaišanu garās lapās",
+	"settings.thisApp.skipLongFadeHint": "Ātrāk atver nosaukumus no lielas bibliotēkas, īpaši Safari",
+	"settings.thisApp.fadeSaved": "Lapas izgaišana saglabāta"
 }

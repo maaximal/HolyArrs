@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "تخطي الوكيل للعناوين المحلية",
 	"settings.thisApp.proxyBypassLocalHint": "هذا الجهاز وشبكتك المنزلية يتصلان مباشرة",
 	"settings.thisApp.proxySaved": "تم حفظ الوكيل",
-	"settings.thisApp.proxyOffSaved": "الوكيل متوقف"
+	"settings.thisApp.proxyOffSaved": "الوكيل متوقف",
+	"settings.thisApp.skipLongFade": "تخطي التلاشي في الصفحات الطويلة",
+	"settings.thisApp.skipLongFadeHint": "يفتح العناوين من مكتبة كبيرة بشكل أسرع، خاصة في Safari",
+	"settings.thisApp.fadeSaved": "تم حفظ تلاشي الصفحة"
 }

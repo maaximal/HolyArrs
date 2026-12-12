@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "로컬 주소는 프록시 제외",
 	"settings.thisApp.proxyBypassLocalHint": "이 기기와 홈 네트워크는 직접 연결됩니다",
 	"settings.thisApp.proxySaved": "프록시 저장됨",
-	"settings.thisApp.proxyOffSaved": "프록시 꺼짐"
+	"settings.thisApp.proxyOffSaved": "프록시 꺼짐",
+	"settings.thisApp.skipLongFade": "긴 페이지에서 페이드 건너뛰기",
+	"settings.thisApp.skipLongFadeHint": "큰 라이브러리에서 타이틀을 더 빨리 엽니다. 특히 Safari에서",
+	"settings.thisApp.fadeSaved": "페이지 페이드를 저장했습니다"
 }

@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "Evita el servidor intermediari per a adreces locals",
 	"settings.thisApp.proxyBypassLocalHint": "Aquest equip i la xarxa de casa es connecten directament",
 	"settings.thisApp.proxySaved": "Servidor intermediari desat",
-	"settings.thisApp.proxyOffSaved": "Servidor intermediari desactivat"
+	"settings.thisApp.proxyOffSaved": "Servidor intermediari desactivat",
+	"settings.thisApp.skipLongFade": "Omet l'esvaïment a les pàgines llargues",
+	"settings.thisApp.skipLongFadeHint": "Obre els títols d'una Biblioteca gran més de pressa, sobretot a Safari",
+	"settings.thisApp.fadeSaved": "Esvaïment de pàgina desat"
 }

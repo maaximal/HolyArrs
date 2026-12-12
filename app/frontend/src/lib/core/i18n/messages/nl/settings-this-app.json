@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "Proxy overslaan voor lokale adressen",
 	"settings.thisApp.proxyBypassLocalHint": "Deze machine en je thuisnetwerk verbinden direct",
 	"settings.thisApp.proxySaved": "Proxy opgeslagen",
-	"settings.thisApp.proxyOffSaved": "Proxy uit"
+	"settings.thisApp.proxyOffSaved": "Proxy uit",
+	"settings.thisApp.skipLongFade": "Overgang overslaan op lange pagina's",
+	"settings.thisApp.skipLongFadeHint": "Opent titels uit een grote bibliotheek sneller, vooral in Safari",
+	"settings.thisApp.fadeSaved": "Pagina-overgang opgeslagen"
 }

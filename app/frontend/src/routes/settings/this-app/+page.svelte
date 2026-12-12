@@ -18,12 +18,15 @@
 	import { ago, bytes, dateTime, duration, words } from '#lib/core/format.ts';
 	import { session } from '#lib/core/session.svelte.ts';
 	import { toasts } from '#lib/core/toasts.svelte.ts';
+	import { setSkipLongFadeSetting } from '#lib/core/trailer/autoplay.svelte.ts';
 
 	// App-wide settings kept here: picture storage, the install count and History keep times. Autoplay trailers and the sign-in art live on Appearance; the Trakt keys on Outside lists.
 	let uiBusy = $state(false);
 	let uiLoaded = $state(false);
 	// Count this install in the metadata server's per-country install total.
 	let countInstall = $state(true);
+	// Change pages without the fade when leaving a very long page.
+	let skipLongFade = $state(true);
 	// Picture cache size (GB): covers and posters kept on this server.
 	let cacheGB = $state(5);
 	// History keep times in days (0 keeps forever).
@@ -33,11 +36,12 @@
 	const keepWord = (d: number) => (d === 0 ? t('settings.thisApp.forever') : d === 365 ? t('settings.thisApp.oneYear') : t('settings.thisApp.days', { n: d }));
 	async function loadUi() {
 		try {
-			const s = await api.get<{ count_install?: boolean; artwork_cache_gb?: number; history_routine_days?: number; history_other_days?: number }>('/settings/ui');
+			const s = await api.get<{ count_install?: boolean; skip_long_page_fade?: boolean; artwork_cache_gb?: number; history_routine_days?: number; history_other_days?: number }>('/settings/ui');
 			keepRoutine = s.history_routine_days ?? 30;
 			keepOther = s.history_other_days ?? 0;
 			cacheGB = s.artwork_cache_gb ?? 5;
 			countInstall = s.count_install !== false;
+			skipLongFade = s.skip_long_page_fade !== false;
 			uiLoaded = true;
 		} catch {
 			uiLoaded = false;
@@ -78,6 +82,20 @@
 		try {
 			countInstall = (await api.put<{ count_install: boolean }>('/settings/ui', { count_install: on })).count_install;
 			toasts.push(countInstall ? t('settings.thisApp.counted') : t('settings.thisApp.notCounted'), 'ok');
+		} catch (e) {
+			if (el) el.checked = !on;
+			toasts.push(t('settings.thisApp.couldntSave'), 'fail', { body: message(e) });
+			await loadUi();
+		} finally {
+			uiBusy = false;
+		}
+	}
+	async function saveSkipLongFade(on: boolean, el?: HTMLInputElement) {
+		uiBusy = true;
+		try {
+			skipLongFade = (await api.put<{ skip_long_page_fade: boolean }>('/settings/ui', { skip_long_page_fade: on })).skip_long_page_fade;
+			setSkipLongFadeSetting(skipLongFade);
+			toasts.push(t('settings.thisApp.fadeSaved'), 'ok');
 		} catch (e) {
 			if (el) el.checked = !on;
 			toasts.push(t('settings.thisApp.couldntSave'), 'fail', { body: message(e) });
@@ -212,6 +230,10 @@
 					<label class="checkline" data-testid="count-install-setting">
 						<input id="count-install" type="checkbox" checked={countInstall} disabled={uiBusy} onchange={(e) => saveCountInstall(e.currentTarget.checked, e.currentTarget)} />
 						<span><b>{t('settings.thisApp.count')}</b><br /><span class="hint">{t('settings.thisApp.countHint')}</span></span>
+					</label>
+					<label class="checkline" data-testid="skip-long-fade-setting">
+						<input id="skip-long-fade" type="checkbox" checked={skipLongFade} disabled={uiBusy} onchange={(e) => saveSkipLongFade(e.currentTarget.checked, e.currentTarget)} />
+						<span><b>{t('settings.thisApp.skipLongFade')}</b><br /><span class="hint">{t('settings.thisApp.skipLongFadeHint')}</span></span>
 					</label>
 				{/if}
 			</SettingsCard>

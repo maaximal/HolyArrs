@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "Ocolește proxy-ul pentru adresele locale",
 	"settings.thisApp.proxyBypassLocalHint": "Acest calculator și rețeaua de acasă se conectează direct",
 	"settings.thisApp.proxySaved": "Proxy salvat",
-	"settings.thisApp.proxyOffSaved": "Proxy oprit"
+	"settings.thisApp.proxyOffSaved": "Proxy oprit",
+	"settings.thisApp.skipLongFade": "Omite estomparea pe paginile lungi",
+	"settings.thisApp.skipLongFadeHint": "Deschide mai repede titlurile dintr-o bibliotecă mare, mai ales în Safari",
+	"settings.thisApp.fadeSaved": "Estomparea paginilor a fost salvată"
 }

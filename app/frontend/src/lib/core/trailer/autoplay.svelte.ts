@@ -8,6 +8,7 @@ import type { HeroVideo } from './hero-video.ts';
 
 export interface UISettings {
 	autoplay_trailers: boolean;
+	skip_long_page_fade?: boolean;
 }
 
 // direct plays the address as is (pass is the same trailer relayed, for when sound goes on).
@@ -36,7 +37,7 @@ export interface TrailerMiss {
 	key: string;
 }
 
-const state = $state({ loaded: false, autoplay: true });
+const state = $state({ loaded: false, autoplay: true, skipLongFade: true });
 let loading: Promise<void> | null = null;
 
 // Hidden players already started for a hover, and addresses this browser refused.
@@ -82,6 +83,7 @@ export function loadUISettings(): Promise<void> {
 		.get<UISettings>('/settings/ui')
 		.then((s) => {
 			state.autoplay = s.autoplay_trailers !== false;
+			state.skipLongFade = s.skip_long_page_fade !== false;
 		})
 		.catch(() => {})
 		.finally(() => {
@@ -93,6 +95,15 @@ export function loadUISettings(): Promise<void> {
 export function setAutoplaySetting(on: boolean) {
 	state.autoplay = on;
 	state.loaded = true;
+}
+
+// "Skip the fade on long pages" (Settings > This app); on until the settings say otherwise.
+export function skipLongFade(): boolean {
+	return state.skipLongFade;
+}
+
+export function setSkipLongFadeSetting(on: boolean) {
+	state.skipLongFade = on;
 }
 
 export function autoplayHere(): boolean {

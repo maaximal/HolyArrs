@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "Lewati proxy untuk alamat lokal",
 	"settings.thisApp.proxyBypassLocalHint": "Mesin ini dan jaringan rumah Anda terhubung langsung",
 	"settings.thisApp.proxySaved": "Proxy disimpan",
-	"settings.thisApp.proxyOffSaved": "Proxy mati"
+	"settings.thisApp.proxyOffSaved": "Proxy mati",
+	"settings.thisApp.skipLongFade": "Lewati efek pudar di halaman panjang",
+	"settings.thisApp.skipLongFadeHint": "Membuka judul dari Library besar lebih cepat, terutama di Safari",
+	"settings.thisApp.fadeSaved": "Efek pudar halaman disimpan"
 }

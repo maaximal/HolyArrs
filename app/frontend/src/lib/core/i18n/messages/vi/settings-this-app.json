@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "Bỏ qua proxy cho địa chỉ nội bộ",
 	"settings.thisApp.proxyBypassLocalHint": "Máy này và mạng gia đình kết nối trực tiếp",
 	"settings.thisApp.proxySaved": "Đã lưu proxy",
-	"settings.thisApp.proxyOffSaved": "Đã tắt proxy"
+	"settings.thisApp.proxyOffSaved": "Đã tắt proxy",
+	"settings.thisApp.skipLongFade": "Bỏ hiệu ứng mờ dần ở trang dài",
+	"settings.thisApp.skipLongFadeHint": "Mở tựa từ Thư viện lớn nhanh hơn, nhất là trên Safari",
+	"settings.thisApp.fadeSaved": "Đã lưu hiệu ứng mờ trang"
 }

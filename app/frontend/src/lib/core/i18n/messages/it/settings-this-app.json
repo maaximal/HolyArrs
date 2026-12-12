@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "Salta il proxy per gli indirizzi locali",
 	"settings.thisApp.proxyBypassLocalHint": "Questa macchina e la rete di casa si collegano direttamente",
 	"settings.thisApp.proxySaved": "Proxy salvato",
-	"settings.thisApp.proxyOffSaved": "Proxy spento"
+	"settings.thisApp.proxyOffSaved": "Proxy spento",
+	"settings.thisApp.skipLongFade": "Salta la dissolvenza nelle pagine lunghe",
+	"settings.thisApp.skipLongFadeHint": "Apre più velocemente i titoli di una Libreria grande, soprattutto in Safari",
+	"settings.thisApp.fadeSaved": "Dissolvenza delle pagine salvata"
 }

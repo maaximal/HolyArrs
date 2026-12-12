@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "Без прокси за локални адреси",
 	"settings.thisApp.proxyBypassLocalHint": "Тази машина и домашната мрежа се свързват директно",
 	"settings.thisApp.proxySaved": "Проксито е запазено",
-	"settings.thisApp.proxyOffSaved": "Проксито е изключено"
+	"settings.thisApp.proxyOffSaved": "Проксито е изключено",
+	"settings.thisApp.skipLongFade": "Без преливане при дълги страници",
+	"settings.thisApp.skipLongFadeHint": "Отваря заглавия от голяма Библиотека по-бързо, най-вече в Safari",
+	"settings.thisApp.fadeSaved": "Преливането на страници е запазено"
 }

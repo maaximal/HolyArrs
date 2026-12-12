@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "लोकल पतों के लिए प्रॉक्सी छोड़ें",
 	"settings.thisApp.proxyBypassLocalHint": "यह मशीन और आपका होम नेटवर्क सीधे जुड़ते हैं",
 	"settings.thisApp.proxySaved": "प्रॉक्सी सेव हुआ",
-	"settings.thisApp.proxyOffSaved": "प्रॉक्सी बंद"
+	"settings.thisApp.proxyOffSaved": "प्रॉक्सी बंद",
+	"settings.thisApp.skipLongFade": "लंबे पेजों पर फ़ेड छोड़ें",
+	"settings.thisApp.skipLongFadeHint": "बड़ी लाइब्रेरी से टाइटल तेज़ी से खोलता है, खासकर Safari में",
+	"settings.thisApp.fadeSaved": "पेज फ़ेड सहेजा गया"
 }

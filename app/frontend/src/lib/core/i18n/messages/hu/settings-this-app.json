@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "Proxy kihagyása helyi címeknél",
 	"settings.thisApp.proxyBypassLocalHint": "Ez a gép és az otthoni hálózat közvetlenül kapcsolódik",
 	"settings.thisApp.proxySaved": "Proxy mentve",
-	"settings.thisApp.proxyOffSaved": "Proxy ki"
+	"settings.thisApp.proxyOffSaved": "Proxy ki",
+	"settings.thisApp.skipLongFade": "Áttűnés kihagyása hosszú oldalakon",
+	"settings.thisApp.skipLongFadeHint": "Gyorsabban nyitja meg a címeket egy nagy könyvtárból, főleg Safariban",
+	"settings.thisApp.fadeSaved": "Oldaláttűnés mentve"
 }

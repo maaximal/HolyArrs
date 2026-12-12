@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "Sleppa proxy fyrir staðbundin vistföng",
 	"settings.thisApp.proxyBypassLocalHint": "Þessi vél og heimanetið tengjast beint",
 	"settings.thisApp.proxySaved": "Proxy vistað",
-	"settings.thisApp.proxyOffSaved": "Slökkt á proxy"
+	"settings.thisApp.proxyOffSaved": "Slökkt á proxy",
+	"settings.thisApp.skipLongFade": "Sleppa dofnun á löngum síðum",
+	"settings.thisApp.skipLongFadeHint": "Opnar titla úr stóru safni hraðar, einkum í Safari",
+	"settings.thisApp.fadeSaved": "Síðudofnun vistuð"
 }

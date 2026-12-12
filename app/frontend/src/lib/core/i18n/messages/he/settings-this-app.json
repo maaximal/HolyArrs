@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "לדלג על הפרוקסי לכתובות מקומיות",
 	"settings.thisApp.proxyBypassLocalHint": "המחשב הזה והרשת הביתית מתחברים ישירות",
 	"settings.thisApp.proxySaved": "הפרוקסי נשמר",
-	"settings.thisApp.proxyOffSaved": "הפרוקסי כבוי"
+	"settings.thisApp.proxyOffSaved": "הפרוקסי כבוי",
+	"settings.thisApp.skipLongFade": "דילוג על דהייה בעמודים ארוכים",
+	"settings.thisApp.skipLongFadeHint": "פותח כותרים מספרייה גדולה מהר יותר, בעיקר ב-Safari",
+	"settings.thisApp.fadeSaved": "דהיית העמוד נשמרה"
 }

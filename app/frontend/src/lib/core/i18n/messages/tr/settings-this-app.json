@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "Yerel adresler için proxy’yi atla",
 	"settings.thisApp.proxyBypassLocalHint": "Bu makine ve ev ağınız doğrudan bağlanır",
 	"settings.thisApp.proxySaved": "Proxy kaydedildi",
-	"settings.thisApp.proxyOffSaved": "Proxy kapalı"
+	"settings.thisApp.proxyOffSaved": "Proxy kapalı",
+	"settings.thisApp.skipLongFade": "Uzun sayfalarda geçişi atla",
+	"settings.thisApp.skipLongFadeHint": "Büyük bir Kitaplıktan başlıkları daha hızlı açar, özellikle Safari'de",
+	"settings.thisApp.fadeSaved": "Sayfa geçişi kaydedildi"
 }

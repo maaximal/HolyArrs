@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "உள்ளூர் முகவரிகளுக்கு ப்ராக்ஸியைத் தவிர்",
 	"settings.thisApp.proxyBypassLocalHint": "இந்த கணினியும் வீட்டு நெட்வொர்க்கும் நேரடியாக இணைகின்றன",
 	"settings.thisApp.proxySaved": "ப்ராக்ஸி சேமிக்கப்பட்டது",
-	"settings.thisApp.proxyOffSaved": "ப்ராக்ஸி அணைக்கப்பட்டது"
+	"settings.thisApp.proxyOffSaved": "ப்ராக்ஸி அணைக்கப்பட்டது",
+	"settings.thisApp.skipLongFade": "நீண்ட பக்கங்களில் மங்கலைத் தவிர்",
+	"settings.thisApp.skipLongFadeHint": "பெரிய நூலகத்திலிருந்து தலைப்புகளை வேகமாகத் திறக்கும், முக்கியமாக Safari-யில்",
+	"settings.thisApp.fadeSaved": "பக்க மங்கல் சேமிக்கப்பட்டது"
 }

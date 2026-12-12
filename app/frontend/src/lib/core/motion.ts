@@ -200,13 +200,13 @@ export function canViewTransition(doc: TransitionDoc | undefined = defaultDoc(),
 }
 
 // The browser captures the whole old page for the fade. On a page as long as
-// a large Library list that takes seconds in Safari, so such a page changes
-// without it.
+// a large Library list that takes seconds in Safari, so with "Skip the fade
+// on long pages" on such a page changes without it.
 const tallPage = 10_000;
-const pageTall = () => typeof document !== 'undefined' && document.documentElement.scrollHeight > tallPage;
+export const pageTall = () => typeof document !== 'undefined' && document.documentElement.scrollHeight > tallPage;
 
 // Skips same-page and settings tab moves, where a page-wide transition would feel wrong.
-export function navigateWithTransition(navigation: PageChange, doc: TransitionDoc | undefined = defaultDoc(), tall = pageTall()): Promise<void> | undefined {
+export function navigateWithTransition(navigation: PageChange, doc: TransitionDoc | undefined = defaultDoc(), tall = false): Promise<void> | undefined {
 	if (!canViewTransition(doc) || tall) return;
 	if (navigation.from && navigation.to && navigation.from.url.pathname === navigation.to.url.pathname) return;
 	const inSettings = (u?: { url: URL } | null) => !!u && /\/settings(?:\/|$)/.test(u.url.pathname);

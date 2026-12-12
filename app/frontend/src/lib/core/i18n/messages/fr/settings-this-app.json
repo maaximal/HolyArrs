@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "Contourner le proxy pour les adresses locales",
 	"settings.thisApp.proxyBypassLocalHint": "Cette machine et votre réseau local se connectent directement",
 	"settings.thisApp.proxySaved": "Proxy enregistré",
-	"settings.thisApp.proxyOffSaved": "Proxy désactivé"
+	"settings.thisApp.proxyOffSaved": "Proxy désactivé",
+	"settings.thisApp.skipLongFade": "Ignorer le fondu sur les pages longues",
+	"settings.thisApp.skipLongFadeHint": "Ouvre plus vite les titres d'une grande Bibliothèque, surtout dans Safari",
+	"settings.thisApp.fadeSaved": "Fondu des pages enregistré"
 }

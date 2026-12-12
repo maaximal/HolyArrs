@@ -51,5 +51,8 @@
 	"settings.thisApp.proxyBypassLocal": "رد شدن از پراکسی برای نشانی‌های محلی",
 	"settings.thisApp.proxyBypassLocalHint": "این دستگاه و شبکه خانگی شما مستقیم وصل می‌شوند",
 	"settings.thisApp.proxySaved": "پراکسی ذخیره شد",
-	"settings.thisApp.proxyOffSaved": "پراکسی خاموش"
+	"settings.thisApp.proxyOffSaved": "پراکسی خاموش",
+	"settings.thisApp.skipLongFade": "رد کردن محوشدن در صفحه‌های طولانی",
+	"settings.thisApp.skipLongFadeHint": "عنوان‌ها را از یک کتابخانه بزرگ سریع‌تر باز می‌کند، به‌ویژه در Safari",
+	"settings.thisApp.fadeSaved": "محوشدن صفحه ذخیره شد"
 }

@@ -46,6 +46,12 @@ Open **Sort & filter**, pick a sort under **Sort by**, then **Ascending** or **D
 - Music has no score, so the Music sort list leaves it out. A show that has only ever taken its details from TVMaze has none either.
 - Titles already in your Library get their score over the next few scheduled refreshes, up to 300 movies and 300 shows each run. To fill every title now, open **Settings > Schedules** and select **Run now** on **Refresh movie details** and **Refresh show details**. With **Refresh movie details** turned off, movies fill only with **Run now**.
 
+## A large Library opens titles slowly
+
+**Symptom.** Opening a title from a long Library list takes seconds, mostly in Safari.
+**Cause.** The fade between pages captures the whole list first.
+**Fix.** In **Settings > This app**, under **More options**, turn on **Skip the fade on long pages**. It is on unless someone turned it off. Long pages then change without the fade; other pages keep it.
+
 ## Related
 
 - [Downloaders](../downloads/downloaders.md)
