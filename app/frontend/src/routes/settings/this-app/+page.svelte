@@ -42,6 +42,8 @@
 			cacheGB = s.artwork_cache_gb ?? 5;
 			countInstall = s.count_install !== false;
 			skipLongFade = s.skip_long_page_fade !== false;
+			// Another tab may have changed it since this one read the settings.
+			setSkipLongFadeSetting(skipLongFade);
 			uiLoaded = true;
 		} catch {
 			uiLoaded = false;
