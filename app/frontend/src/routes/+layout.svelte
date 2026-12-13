@@ -260,7 +260,10 @@
 	const intoSearch = (n: { from: { url: URL } | null; to: { url: URL } | null }) => !!n.to && n.to.url.pathname.endsWith('/search') && !n.from?.url.pathname.endsWith('/search');
 	// Leaving the sign-in page is covered by the Orbit hand-off, so no cross-fade under it.
 	const fromLogin = (n: { from: { url: URL } | null }) => !!n.from?.url.pathname.endsWith('/login');
-	onMount(() => void loadUISettings());
+	// Only a signed-in person may read the UI settings; signing in does not reload the page.
+	$effect(() => {
+		if (session.s.state === 'signed_in') void loadUISettings();
+	});
 	onNavigate((navigation) =>
 		theater.landing || intoSearch(navigation) || fromLogin(navigation) ? undefined : navigateWithTransition(navigation, undefined, skipLongFade() && pageTall())
 	);

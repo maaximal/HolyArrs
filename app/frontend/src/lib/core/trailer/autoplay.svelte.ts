@@ -85,7 +85,10 @@ export function loadUISettings(): Promise<void> {
 			state.autoplay = s.autoplay_trailers !== false;
 			state.skipLongFade = s.skip_long_page_fade !== false;
 		})
-		.catch(() => {})
+		.catch(() => {
+			// A refused or failed read is asked again next time, not kept.
+			loading = null;
+		})
 		.finally(() => {
 			state.loaded = true;
 		});
