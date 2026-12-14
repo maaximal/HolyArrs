@@ -710,6 +710,8 @@ var RoutePerms = map[string]webserver.Perm{
 	"POST /lidarr/":   webserver.PermManageLibrary,
 	"PUT /lidarr/":    webserver.PermManageLibrary,
 	"DELETE /lidarr/": webserver.PermManageLibrary,
+	"GET /seerr/":     webserver.NeedSignedIn,
+	"POST /seerr/":    webserver.NeedSignedIn,
 	// Its settings: the switch, and one key per side.
 	"GET /api/v1/settings/old-app-api":                webserver.PermSettings,
 	"PUT /api/v1/settings/old-app-api":                webserver.PermSettings,

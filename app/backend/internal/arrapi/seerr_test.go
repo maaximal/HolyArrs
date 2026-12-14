@@ -45,8 +45,8 @@ func seerrServe(t *testing.T, f *seerrFake, method, target, body string) (int, m
 	(&Handlers{Deps: Deps{Inner: func() http.Handler { return f }}}).Routes(rt)
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest(method, target, strings.NewReader(body))
-	// as an arr key's maker reaches the side: the compat scope only
-	req = req.WithContext(webserver.ContextWith(req.Context(), webserver.Caller{UserID: 1, Scopes: []string{webserver.ScopeCompat}}))
+	// as a person's own API key reaches it: a key with the write scope only
+	req = req.WithContext(webserver.ContextWith(req.Context(), webserver.Caller{UserID: 1, Scopes: []string{webserver.ScopeWrite}}))
 	rt.Mux().ServeHTTP(rec, req)
 	f.got = rec.Header()
 	var out map[string]any
@@ -114,8 +114,8 @@ func TestRequestBecomesAnAsk(t *testing.T) {
 		if code != 201 || len(f.calls) != 1 || f.calls[0] != "POST /api/v1/asks "+c.want {
 			t.Fatalf("%s: code %d, calls %q", c.body, code, f.calls)
 		}
-		if strings.Join(f.scopes, ",") != webserver.ScopeRead+","+webserver.ScopeWrite {
-			t.Errorf("the ask ran with scopes %v, want read and write in place of compat", f.scopes)
+		if strings.Join(f.scopes, ",") != webserver.ScopeWrite {
+			t.Errorf("the ask ran with scopes %v, want the key's own (write), never more", f.scopes)
 		}
 		if out["id"].(float64) != 9 || out["status"].(float64) != 2 || out["type"] != "tv" || len(out["seasons"].([]any)) != 2 {
 			t.Errorf("request: %v", out)

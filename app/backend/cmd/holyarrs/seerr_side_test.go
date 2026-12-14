@@ -15,9 +15,8 @@ func pageInfo(out map[string]any) map[string]any {
 	return m
 }
 
-// The Seerr side through the whole app: the switch, its own key (no other
-// key), and a request that becomes a real ask. Its key stays a compat key:
-// it reaches nothing outside /seerr/.
+// The Seerr API through the whole app: its own admin switch, and each
+// person's own API key, so a request becomes that person's ask.
 func TestSeerrSideEndToEnd(t *testing.T) {
 	r := newAskRig(t)
 	app := func(key, method, path, body string) (int, map[string]any) {
@@ -45,28 +44,27 @@ func TestSeerrSideEndToEnd(t *testing.T) {
 		return x.Key
 	}
 
-	if st, _ := app("whatever", "GET", "/seerr/api/v1/status", ""); st != 404 {
+	// The old-app API switch does not open it; only its own switch, for admins.
+	r.owner.call("PUT", "/api/v1/settings/old-app-api", `{"enabled":true}`, 200)
+	if st, _ := app("", "GET", "/seerr/api/v1/status", ""); st != 404 {
 		t.Fatalf("switch off: %d", st)
 	}
-	r.owner.call("PUT", "/api/v1/settings/old-app-api", `{"enabled":true}`, 200)
-	key := keyOf(r.owner.call("POST", "/api/v1/settings/old-app-api/keys/seerr", "", 201))
-	sonarr := keyOf(r.owner.call("POST", "/api/v1/settings/old-app-api/keys/sonarr", "", 201))
-	hak := keyOf(r.owner.call("POST", "/api/v1/auth/keys", `{"label":"phone","scopes":["read","write"]}`, 201))
-	for name, k := range map[string]string{"no key": "", "a personal API key": hak, "the Sonarr key": sonarr} {
-		if st, _ := app(k, "GET", "/seerr/api/v1/search?query=x", ""); st != 401 {
-			t.Errorf("%s: %d", name, st)
-		}
-	}
+	r.ana.call("PUT", "/api/v1/settings/ui", `{"seerr_api":true}`, 403)
+	r.owner.call("PUT", "/api/v1/settings/ui", `{"seerr_api":true}`, 200)
+
 	// Apps test the address with these before they send a key, as Seerr allows.
 	for _, p := range []string{"/seerr/api/v1/status", "/seerr/api/v1/settings/public"} {
 		if st, _ := app("", "GET", p, ""); st != 200 {
 			t.Errorf("%s without a key: %d, want 200", p, st)
 		}
 	}
-	if st, _ := app(key, "GET", "/api/v1/asks", ""); st != 401 {
-		t.Errorf("the Seerr key outside /seerr/: %d", st)
+	// An arr key is no API key. (No key at all is the local-network sign-in here.)
+	sonarr := keyOf(r.owner.call("POST", "/api/v1/settings/old-app-api/keys/sonarr", "", 201))
+	if st, _ := app(sonarr, "GET", "/seerr/api/v1/search?query=x", ""); st != 401 {
+		t.Errorf("the Sonarr key: %d", st)
 	}
 
+	key := keyOf(r.ana.call("POST", "/api/v1/auth/keys", `{"label":"phone","scopes":["read","write"]}`, 201))
 	if st, out := app(key, "GET", "/seerr/api/v1/search?query=paper%20harbour", ""); st != 200 || num(out["totalResults"]) < 1 {
 		t.Fatalf("search: %d %v", st, out)
 	}
@@ -76,12 +74,26 @@ func TestSeerrSideEndToEnd(t *testing.T) {
 	}
 	var asks struct {
 		Total int `json:"total"`
+		Asks  []struct {
+			AskedBy struct {
+				Name string `json:"name"`
+			} `json:"asked_by"`
+		} `json:"asks"`
 	}
 	_ = json.Unmarshal(r.owner.call("GET", "/api/v1/asks", "", 200), &asks)
-	if asks.Total != 1 {
-		t.Fatalf("asks after the request: %d", asks.Total)
+	if asks.Total != 1 || len(asks.Asks) != 1 || asks.Asks[0].AskedBy.Name != "ana" {
+		t.Fatalf("asks after the request: %+v", asks)
 	}
 	if st, out := app(key, "GET", "/seerr/api/v1/request", ""); st != 200 || num(pageInfo(out)["results"]) != 1 {
 		t.Fatalf("request list: %d %v", st, out)
+	}
+
+	// A key that may only look can search but not ask.
+	look := keyOf(r.ana.call("POST", "/api/v1/auth/keys", `{"label":"look","scopes":["read"]}`, 201))
+	if st, _ := app(look, "GET", "/seerr/api/v1/search?query=paper%20harbour", ""); st != 200 {
+		t.Errorf("search with a read key: %d", st)
+	}
+	if st, _ := app(look, "POST", "/seerr/api/v1/request", `{"mediaType":"movie","mediaId":900003}`); st != 403 {
+		t.Errorf("request with a read key: %d, want 403", st)
 	}
 }

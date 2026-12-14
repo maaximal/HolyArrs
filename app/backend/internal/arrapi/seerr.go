@@ -1,8 +1,9 @@
 package arrapi
 
-// The Seerr side (/seerr/) answers request apps that speak the Seerr
-// API. It lives beside /sonarr/ and /radarr/ because HolyArrs' own API
-// already holds /api/v1/search and friends.
+// The Seerr API (/seerr/) answers request apps that speak the Seerr API.
+// It is not an arr side: each person's app sends their own HolyArrs API
+// key, so every request is theirs. It lives beside /sonarr/ and /radarr/
+// because HolyArrs' own API already holds /api/v1/search and friends.
 
 import (
 	"bytes"
@@ -16,8 +17,6 @@ import (
 	"strconv"
 	"strings"
 	"time"
-
-	"github.com/HolyArrs/holyarrs/app/backend/internal/core/webserver"
 )
 
 // SeerrVersion is the Seerr version the Seerr side's status
@@ -35,9 +34,9 @@ type seerr struct {
 // Seerr serves the Seerr side: the Seerr (Overseerr, Jellyseerr)
 // API, so phone request apps can search and ask for titles. Every call
 // becomes a call on HolyArrs' own routes (lookup, asks, auth/me) as the
-// person who made the side's key, through the same permission, part and
-// kid gates, as the AI adapter does. So a request is a HolyArrs ask:
-// approved straight away for people who auto-approve, else waiting.
+// person whose API key the app sends, through the same permission, scope,
+// part and kid gates, as the AI adapter does. So a request is a HolyArrs
+// ask: approved straight away for people who auto-approve, else waiting.
 func Seerr(d Deps) http.Handler {
 	h := &seerr{inner: d.Inner}
 	// in, not mux: the route tests read m.Handle and mux.Handle calls as app
@@ -59,19 +58,10 @@ func Seerr(d Deps) http.Handler {
 			notFound(w)
 			return
 		}
-		r2 := r.Clone(webserver.ContextWith(r.Context(), innerCaller(r)))
+		r2 := r.Clone(r.Context())
 		r2.URL.Path, r2.URL.RawPath = strings.TrimSuffix(r.URL.Path, "/"), ""
 		in.ServeHTTP(w, r2)
 	})
-}
-
-// innerCaller is the key's maker with read and write in place of the
-// compat scope, so the inner routes this side calls (and only those, as
-// the outer gate let nothing else through) accept them.
-func innerCaller(r *http.Request) webserver.Caller {
-	who, _ := webserver.From(r.Context())
-	who.Scopes = []string{webserver.ScopeRead, webserver.ScopeWrite}
-	return who
 }
 
 // call runs one HolyArrs route as the caller and returns its answer.

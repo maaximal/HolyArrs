@@ -108,5 +108,11 @@
 	"arrapi.keys.of": "{owner}'s key",
 	"arrapi.keys.setPassword": "<a>Set a password</a> in My account to make or revoke API keys.",
 	"arrapi.keys.ai": "AI",
-	"arrapi.keys.askOwner": "A trusted proxy sign-in can't confirm it's you. To make or revoke API keys, ask the owner for a password in Settings › People."
+	"arrapi.keys.askOwner": "A trusted proxy sign-in can't confirm it's you. To make or revoke API keys, ask the owner for a password in Settings › People.",
+	"arrapi.seerrApi.title": "Seerr API",
+	"arrapi.seerrApi.description": "Request apps made for Seerr or Overseerr search and ask through HolyArrs. Each person signs in to the app with their own API key from My account, so their requests are theirs.",
+	"arrapi.seerrApi.switch": "Answer request apps",
+	"arrapi.seerrApi.address": "Server address in the app:",
+	"arrapi.seerrApi.on": "Seerr API on",
+	"arrapi.seerrApi.off": "Seerr API off"
 }

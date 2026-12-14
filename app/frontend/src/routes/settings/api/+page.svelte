@@ -10,7 +10,7 @@
 	import LoadError from '#lib/ui/LoadError.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import MoreOptions from '#lib/ui/MoreOptions.svelte';
-	import { ApiKeysCard, SeerrCard } from '#lib/arrapi/index.ts';
+	import { ApiKeysCard, SeerrApiCard, SeerrCard } from '#lib/arrapi/index.ts';
 	import Words from '#lib/ui/Words.svelte';
 	import { curl, filterOps, groups, operations, type ApiOp, type Spec } from '#lib/arrapi/index.ts';
 	import { onMount } from 'svelte';
@@ -87,6 +87,7 @@
 </SettingsCard>
 
 <SeerrCard />
+{#if session.can('settings')}<SeerrApiCard />{/if}
 </div>
 
 <div class="ref">

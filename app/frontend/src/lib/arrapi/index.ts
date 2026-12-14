@@ -1,6 +1,7 @@
 export type * from './types.ts';
 export { default as ApiKeysCard } from './ApiKeysCard.svelte';
 export { default as SeerrCard } from './SeerrCard.svelte';
+export { default as SeerrApiCard } from './SeerrApiCard.svelte';
 export { curl } from './api-docs.ts';
 export { filterOps } from './api-docs.ts';
 export { groups } from './api-docs.ts';
