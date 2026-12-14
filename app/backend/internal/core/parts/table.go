@@ -9,9 +9,7 @@
 // their downloads by hand), and Downloaders and imports keep working.
 package parts
 
-import (
-	"github.com/HolyArrs/holyarrs/app/backend/internal/core/startup"
-)
+import "github.com/HolyArrs/holyarrs/app/backend/internal/core/startup"
 
 // Part and Owner are the registry's types; this package fills the registry
 // with the app's parts until each module registers its own.

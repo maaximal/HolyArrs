@@ -12,7 +12,7 @@ Every ask goes through the normal request rules: permissions, weekly limits and 
 
 The owner or an admin turns it on once:
 
-1. Open **Settings > API**.
+1. Open **Settings > API Keys**.
 2. On the **Seerr API** card, switch on **Answer request apps**. The card then shows the server address for the apps.
 
 It does not need the Old-app API switch, and arr API keys don't work here.
