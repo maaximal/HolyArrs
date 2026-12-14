@@ -10,6 +10,7 @@ import (
 	"github.com/HolyArrs/holyarrs/app/backend/internal/accounts"
 	domain "github.com/HolyArrs/holyarrs/app/backend/internal/core/model"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/webserver"
+	"github.com/HolyArrs/holyarrs/app/backend/internal/health"
 )
 
 // Setting keys in the this_app group. A missing key means off.
@@ -116,16 +117,24 @@ func (h *Handlers) deleteFilesOn(ctx context.Context) bool {
 	return h.switchOn(ctx, settingDeleteFile)
 }
 
-// Gate answers 404 for both prefixes while the arr API is off.
+// Gate answers 404 for the arr sides while the arr API is off, and for
+// the Seerr API while it is off.
 func (h *Handlers) Gate(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if accounts.ArrSide(r.URL.Path) != "" && !h.On(r.Context()) {
 			http.NotFound(w, r)
 			return
 		}
-		if open := seerrOpen[strings.TrimSuffix(r.URL.Path, "/")]; open != nil && r.Method == http.MethodGet {
-			open(w, r)
-			return
+		// The Seerr API has its own switch, and answers two calls without a key.
+		if p := r.URL.Path; p == seerrPrefix || strings.HasPrefix(p, seerrPrefix+"/") {
+			if !health.SeerrAPIOn(r.Context(), h.Store) {
+				http.NotFound(w, r)
+				return
+			}
+			if open := seerrOpen[strings.TrimSuffix(p, "/")]; open != nil && r.Method == http.MethodGet {
+				open(w, r)
+				return
+			}
 		}
 		next.ServeHTTP(w, r)
 	})
@@ -133,7 +142,7 @@ func (h *Handlers) Gate(next http.Handler) http.Handler {
 
 // Side is one side as the settings page shows it.
 type Side struct {
-	Side string `json:"side"` // sonarr, radarr, lidarr or seerr
+	Side string `json:"side"` // sonarr, radarr or lidarr
 	// Path is the URL base to paste into Seerr or Overseerr, next to this
 	// server's host and port. URL is the whole address as this request
 	// reached HolyArrs.
@@ -170,7 +179,7 @@ func (h *Handlers) answer(r *http.Request) (map[string]any, error) {
 		return nil, err
 	}
 	return map[string]any{"enabled": h.On(r.Context()), "delete_files": h.deleteFilesOn(r.Context()), "sides": sides,
-		"versions": map[string]string{"sonarr": SonarrVersion, "radarr": RadarrVersion, "lidarr": LidarrVersion, "seerr": SeerrVersion}, "pushed": pushed}, nil
+		"versions": map[string]string{"sonarr": SonarrVersion, "radarr": RadarrVersion, "lidarr": LidarrVersion}, "pushed": pushed}, nil
 }
 
 // PushedFormat is a format an app sent to a side: whether it became a
@@ -254,7 +263,7 @@ func (h *Handlers) SaveSwitches(ctx context.Context, who domain.Actor, enabled, 
 func (h *Handlers) makeKey(w http.ResponseWriter, r *http.Request) {
 	side := r.PathValue("side")
 	if !sideAllowed(side) {
-		webserver.Fail(w, http.StatusNotFound, accounts.ErrNoArrSide.Error())
+		webserver.Fail(w, http.StatusNotFound, "the side is sonarr, radarr or lidarr")
 		return
 	}
 	if h.Auth == nil {
