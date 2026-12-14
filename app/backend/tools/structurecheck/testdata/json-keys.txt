@@ -1091,6 +1091,7 @@ instanceName
 interval
 ip
 ips
+is4k
 isAlias
 isAvailable
 isDrc
@@ -1330,8 +1331,10 @@ mbleft
 mcp_groups
 me
 media
+mediaId
 mediaInfo
 mediaServerType
+mediaType
 media_accounts
 media_copy_from
 media_favourites
@@ -2121,6 +2124,7 @@ seen
 seen_at
 seen_complete
 seerr
+seerr_api
 selected
 selections
 sendUpdatesToClient

@@ -40,26 +40,26 @@ type seerr struct {
 func Seerr(d Deps) http.Handler {
 	h := &seerr{inner: d.Inner}
 	// in, not mux: the route tests read m.Handle and mux.Handle calls as app
-	// routes. Each pattern holds the whole path, as the apps send it.
-	const v1 = seerrPrefix + "/api/v1"
+	// routes. Patterns hold the path after /seerr/api.
 	in := http.NewServeMux()
-	in.HandleFunc("GET /seerr/api/v1/status", status)
-	in.HandleFunc("GET /seerr/api/v1/settings/public", publicSettings)
-	in.HandleFunc("GET /seerr/api/v1/auth/me", h.me)
-	in.HandleFunc("GET /seerr/api/v1/search", h.search)
-	in.HandleFunc("GET /seerr/api/v1/movie/{id}", h.movie)
-	in.HandleFunc("GET /seerr/api/v1/tv/{id}", h.tv)
-	in.HandleFunc("GET /seerr/api/v1/request", h.listRequests)
-	in.HandleFunc("GET /seerr/api/v1/request/{id}", h.getRequest)
-	in.HandleFunc("POST /seerr/api/v1/request", h.makeRequest)
+	in.HandleFunc("GET /v1/status", status)
+	in.HandleFunc("GET /v1/settings/public", publicSettings)
+	in.HandleFunc("GET /v1/auth/me", h.me)
+	in.HandleFunc("GET /v1/search", h.search)
+	in.HandleFunc("GET /v1/movie/{id}", h.movie)
+	in.HandleFunc("GET /v1/tv/{id}", h.tv)
+	in.HandleFunc("GET /v1/request", h.listRequests)
+	in.HandleFunc("GET /v1/request/{id}", h.getRequest)
+	in.HandleFunc("POST /v1/request", h.makeRequest)
 	in.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) { notFound(w) })
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if !strings.HasPrefix(r.URL.Path, v1+"/") {
+		rest, ok := strings.CutPrefix(r.URL.Path, seerrPrefix+"/api")
+		if !ok || !strings.HasPrefix(rest, "/v1/") {
 			notFound(w)
 			return
 		}
 		r2 := r.Clone(r.Context())
-		r2.URL.Path, r2.URL.RawPath = strings.TrimSuffix(r.URL.Path, "/"), ""
+		r2.URL.Path, r2.URL.RawPath = strings.TrimSuffix(rest, "/"), ""
 		in.ServeHTTP(w, r2)
 	})
 }

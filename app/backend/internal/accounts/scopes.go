@@ -696,8 +696,7 @@ var RoutePerms = map[string]webserver.Perm{
 	"GET /api/v1/schedules":             webserver.PermManageLibrary,
 	"POST /api/v1/schedules/{kind}/run": webserver.PermManageLibrary,
 	"PUT /api/v1/schedules/{kind}":      webserver.PermSettings,
-	// The arr API: one row per method on each prefix;
-	// every route behind them reads or changes the Library.
+	// Arr routes manage the Library. Seerr checks permissions on each inner route.
 	"GET /sonarr/":    webserver.PermManageLibrary,
 	"POST /sonarr/":   webserver.PermManageLibrary,
 	"PUT /sonarr/":    webserver.PermManageLibrary,
@@ -755,8 +754,7 @@ var RoutePerms = map[string]webserver.Perm{
 // Scopes lists the scopes a key may be given.
 var Scopes = []string{webserver.ScopeHealthRead, webserver.ScopeMetrics, webserver.ScopeCalendar, webserver.ScopeRead, webserver.ScopeWrite, webserver.ScopeAdmin, webserver.ScopeControl, webserver.ScopeAll, webserver.ScopeMCP, webserver.ScopeCompat, webserver.ScopeApp}
 
-// Gate checks every signed-in request against RoutePerms. It must sit
-// between Middleware and the mux.
+// Gate checks RoutePerms between Middleware and the mux.
 func Gate(m *http.ServeMux) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		who, ok := webserver.From(r.Context())
