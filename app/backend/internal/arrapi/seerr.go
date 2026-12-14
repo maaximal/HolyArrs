@@ -132,6 +132,11 @@ func answered(w http.ResponseWriter, rec *httptest.ResponseRecorder, v any) bool
 	return true
 }
 
+// seerrOpen are the calls Seerr answers without a key. Request apps make
+// them to test the address before they send one; they tell nothing about
+// this install.
+var seerrOpen = map[string]http.HandlerFunc{seerrPrefix + "/api/v1/status": status, seerrPrefix + "/api/v1/settings/public": publicSettings}
+
 func status(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"version": SeerrVersion, "commitTag": "holyarrs", "updateAvailable": false, "commitsBehind": 0, "restartRequired": false})
 }

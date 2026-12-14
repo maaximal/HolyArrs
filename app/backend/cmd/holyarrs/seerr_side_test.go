@@ -53,8 +53,14 @@ func TestSeerrSideEndToEnd(t *testing.T) {
 	sonarr := keyOf(r.owner.call("POST", "/api/v1/settings/old-app-api/keys/sonarr", "", 201))
 	hak := keyOf(r.owner.call("POST", "/api/v1/auth/keys", `{"label":"phone","scopes":["read","write"]}`, 201))
 	for name, k := range map[string]string{"no key": "", "a personal API key": hak, "the Sonarr key": sonarr} {
-		if st, _ := app(k, "GET", "/seerr/api/v1/status", ""); st != 401 {
+		if st, _ := app(k, "GET", "/seerr/api/v1/search?query=x", ""); st != 401 {
 			t.Errorf("%s: %d", name, st)
+		}
+	}
+	// Apps test the address with these before they send a key, as Seerr allows.
+	for _, p := range []string{"/seerr/api/v1/status", "/seerr/api/v1/settings/public"} {
+		if st, _ := app("", "GET", p, ""); st != 200 {
+			t.Errorf("%s without a key: %d, want 200", p, st)
 		}
 	}
 	if st, _ := app(key, "GET", "/api/v1/asks", ""); st != 401 {

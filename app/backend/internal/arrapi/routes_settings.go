@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"sort"
+	"strings"
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/accounts"
 	domain "github.com/HolyArrs/holyarrs/app/backend/internal/core/model"
@@ -120,6 +121,10 @@ func (h *Handlers) Gate(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if accounts.ArrSide(r.URL.Path) != "" && !h.On(r.Context()) {
 			http.NotFound(w, r)
+			return
+		}
+		if open := seerrOpen[strings.TrimSuffix(r.URL.Path, "/")]; open != nil && r.Method == http.MethodGet {
+			open(w, r)
 			return
 		}
 		next.ServeHTTP(w, r)
