@@ -2947,5 +2947,7 @@
 	"server.accounts.you-hold-as-many-api-keys": "you hold as many API keys as a person may; revoke one first",
 	"server.accounts.sign-in-to-revoke-an-api": "sign in to revoke an API key; a key cannot revoke one",
 	"server.accounts.that-label-is-kept-for-the": "that label is kept for the calendar link",
-	"server.accounts.sign-in-to-remove-an-app": "sign in to remove an app sign-in; a key cannot remove one"
+	"server.accounts.sign-in-to-remove-an-app": "sign in to remove an app sign-in; a key cannot remove one",
+	"server.accounts.api-key-required": "API key required",
+	"server.requests.too-many-kinds": "too many kinds"
 }

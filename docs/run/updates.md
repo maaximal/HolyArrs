@@ -102,6 +102,7 @@ Remove the name and restart to turn it off. Hidden settings come back when you t
 
 | Switch | Feature |
 |---|---|
+| `seerr_api` | [Request apps and bots](../requests/request-bots.md) in **Settings > API Keys** |
 | `ai_apps` | Connect AI apps: **Settings > AI Apps**, the `/ai` page and its routes |
 | `row_title_stats` | Explore row title statistics in Appearance |
 | `go_back` | The **Go back** panel on the Status page. The steps in [Go back](#go-back-to-the-older-version) work without it |

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/database"
@@ -121,6 +122,17 @@ func (h *AddHandlers) lookupShows(w http.ResponseWriter, r *http.Request) {
 	fillTMDBIDs(r.Context(), h.finderFor(source), list)
 	out := []ShowResult{}
 	for _, sh := range h.KidShows(r, list) {
+		// Send season sizes without sending the full episode catalogue.
+		counts := make(map[int]int)
+		for _, e := range sh.Episodes {
+			counts[e.Season]++
+		}
+		sh.Seasons = slices.Clone(sh.Seasons)
+		for i, s := range sh.Seasons {
+			if s.EpisodeCount == 0 {
+				sh.Seasons[i].EpisodeCount = counts[s.Number]
+			}
+		}
 		sh.Episodes = nil
 		v := ShowResult{Show: sh}
 		if id := sh.IDs["tmdb"]; id != "" && h.Hidden != nil {
@@ -129,6 +141,10 @@ func (h *AddHandlers) lookupShows(w http.ResponseWriter, r *http.Request) {
 				continue
 			}
 			v.Hidden = hidden
+		}
+		if mediafiles.BatchLookup(r.Context()) {
+			out = append(out, v)
+			continue
 		}
 		var err error
 		if v.TitleID, err = library.ShowByIDs(r.Context(), h.Store.Read(), sh.IDs); err != nil {
@@ -155,7 +171,7 @@ func (h *AddHandlers) lookupShows(w http.ResponseWriter, r *http.Request) {
 		}
 		out = append(out, v)
 	}
-	if h.CardArt != nil {
+	if !mediafiles.BatchLookup(r.Context()) && h.CardArt != nil {
 		ids := map[string]string{}
 		for _, v := range out {
 			if id := v.IDs["tmdb"]; id != "" {
@@ -169,9 +185,9 @@ func (h *AddHandlers) lookupShows(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	res := map[string]any{"shows": out, "source": source}
+	res := LookupResults{Shows: out, Source: source}
 	if source == "tmdb" {
-		res["attribution"] = metadata.Attribution
+		res.Attribution = metadata.Attribution
 	}
 	webserver.WriteJSON(w, http.StatusOK, res)
 }
@@ -237,4 +253,10 @@ func (h *AddHandlers) addShow(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	webserver.WriteJSON(w, http.StatusCreated, map[string]any{"title": v, "job_id": jobID})
+}
+
+type LookupResults struct {
+	Shows       []ShowResult `json:"shows"`
+	Source      string       `json:"source"`
+	Attribution string       `json:"attribution,omitempty"`
 }

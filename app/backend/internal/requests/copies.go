@@ -154,3 +154,10 @@ func CopiesOf(ctx context.Context, db querier, titleID int64, kind string) ([]st
 	sort.Strings(out)
 	return out, nil
 }
+
+// CopyStatus distinguishes a configured version from a playable one.
+// A show with only some episodes in the Library is partially available.
+type CopyStatus struct {
+	Configured, Ready, Partial bool
+	Ask                        *AskBrief
+}

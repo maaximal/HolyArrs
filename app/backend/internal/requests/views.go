@@ -48,7 +48,8 @@ type View struct {
 	// FutureOnly: the show's future seasons only.
 	FutureOnly bool `json:"future_only"`
 	// FourK: a movie or show ask for a 4K copy.
-	FourK bool `json:"four_k"`
+	FourK        bool `json:"four_k"`
+	QualityExtra bool `json:"-"`
 	// Quality is the line of what people can ask for that was picked
 	// (standard, 4k; empty for music), and QualityName the owner's name for
 	// it now (empty: the built-in name).
@@ -156,7 +157,7 @@ func (s *Service) Views(ctx context.Context, where string, args ...any) ([]View,
 		return nil, err
 	}
 	for i, a := range as {
-		v := View{ID: a.ID, Kind: a.Kind, TMDBID: a.TMDBID, Ref: a.Ref, Seasons: a.Seasons, FutureOnly: a.FutureOnly, FourK: a.FourK, Quality: a.Quality, Name: a.Name, Year: a.Year, Poster: a.Poster, State: a.State, StateLabel: StateLabels[a.State],
+		v := View{ID: a.ID, Kind: a.Kind, TMDBID: a.TMDBID, Ref: a.Ref, Seasons: a.Seasons, FutureOnly: a.FutureOnly, FourK: a.FourK, QualityExtra: a.QualityExtra, Quality: a.Quality, Name: a.Name, Year: a.Year, Poster: a.Poster, State: a.State, StateLabel: StateLabels[a.State],
 			TitleID: a.TitleID, AskedBy: Who{ID: a.AskedBy, Name: userName(a.AskedBy)}, AskedAt: a.AskedAt, DecidedAt: a.DecidedAt, Note: a.Note,
 			AutoApproved: a.AutoApproved, AvailableAt: a.AvailableAt, People: []Asker{}, sourceIDs: a.SourceIDs}
 		if a.ViaPlugin != nil {
@@ -198,15 +199,7 @@ func (s *Service) Views(ctx context.Context, where string, args ...any) ([]View,
 			}
 		}
 		v.OwnedOn = ownedOn[i]
-		// An approved ask whose title was deleted from the Library since will not arrive.
-		if a.State == domain.AskApproved && a.TitleID != nil {
-			if titleStates[*a.TitleID] == "removed" {
-				v.Problem = "It was deleted from the Library after it was approved."
-			}
-		}
-		if a.State == domain.AskApproved && a.TitleID == nil && a.DecidedAt != nil && s.now().Sub(*a.DecidedAt) < approveAddLimit {
-			v.Adding = true
-		}
+		v.setAddState(s.now(), a.TitleID != nil && titleStates[*a.TitleID] == "removed")
 		if a.DecidedBy != nil {
 			v.DecidedBy = &Who{ID: *a.DecidedBy, Name: userName(*a.DecidedBy), DisplayName: displayName(*a.DecidedBy)}
 		}
@@ -468,4 +461,36 @@ func MarkRead(ctx context.Context, st *database.Store, userID int64) error {
 		_, err := tx.Exec(markReadSQL, database.FormatTime(time.Now()), userID)
 		return err
 	})
+}
+
+type viewFilterKey struct{}
+
+// SummaryFilter narrows and orders already visible requests before paging.
+type SummaryFilter func(context.Context, []View) ([]View, error)
+
+func WithSummaryFilter(ctx context.Context, filter SummaryFilter) context.Context {
+	return context.WithValue(ctx, viewFilterKey{}, filter)
+}
+
+type AskPage struct {
+	Asks   []View         `json:"asks"`
+	Counts map[string]int `json:"counts"`
+	Total  int            `json:"total"`
+}
+
+type AskResult struct {
+	Ask     View   `json:"ask"`
+	Joined  *bool  `json:"joined,omitempty"`
+	Already *bool  `json:"already,omitempty"`
+	Notice  string `json:"notice,omitempty"`
+}
+
+func (v *View) setAddState(now time.Time, removed bool) {
+	if v.State != domain.AskApproved {
+		return
+	}
+	if removed {
+		v.Problem = "It was deleted from the Library after it was approved."
+	}
+	v.Adding = v.TitleID == nil && v.DecidedAt != nil && now.Sub(*v.DecidedAt) < approveAddLimit
 }

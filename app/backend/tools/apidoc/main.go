@@ -103,6 +103,13 @@ func readSnapshot(path string) ([]route, error) {
 				r.Auth = v
 			}
 		}
+		// The compatibility mux inherits authentication from the prefix gate.
+		if strings.HasPrefix(r.Path, "/seerr/api/v1/") {
+			r.Auth = "signed_in"
+			if r.Path == "/seerr/api/v1/status" || r.Path == "/seerr/api/v1/settings/public" {
+				r.Auth = "public"
+			}
+		}
 		out = append(out, r)
 	}
 	return out, sc.Err()

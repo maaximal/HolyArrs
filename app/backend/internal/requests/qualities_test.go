@@ -162,6 +162,9 @@ func TestHiddenLineAndKidCannotAskFor4K(t *testing.T) {
 		t.Fatalf("kid 4K: %v", err)
 	}
 	saveQualities(t, r, func(q *QualityLists) { q.Movie[1].Hidden = true })
+	if r.svc.FourKEnabled(ctx, "movie") || !r.svc.FourKEnabled(ctx, "show") {
+		t.Fatal("public 4K settings should follow each quality list")
+	}
 	if _, err := r.svc.AskQuality(ctx, r.ana, "693134", QualityFourK); !errors.Is(err, ErrQualityNotOffered) {
 		t.Fatalf("hidden 4K: %v", err)
 	}
@@ -172,10 +175,16 @@ func TestHiddenLineAndKidCannotAskFor4K(t *testing.T) {
 	if l, err := pickQuality(ctx, r.st.Read(), r.ana, "show", QualityFourK); err != nil || l.ID != QualityFourK {
 		t.Fatalf("show 4K %+v %v", l, err)
 	}
+	if opts, err := r.svc.RequestOptions(ctx, r.ana, "movie"); err != nil || opts.FourK || opts.Standard != QualityStandard {
+		t.Fatalf("hidden 4K: %+v %v", opts, err)
+	}
 	// With Standard hidden, an ask with no line takes the first shown one.
 	saveQualities(t, r, func(q *QualityLists) { q.Movie[0].Hidden, q.Movie[1].Hidden = true, false })
 	if l, err := pickQuality(ctx, r.st.Read(), r.ana, "movie", ""); err != nil || l.ID != QualityFourK {
 		t.Fatalf("first shown %+v %v", l, err)
+	}
+	if opts, err := r.svc.RequestOptions(ctx, r.ana, "movie"); err != nil || !opts.FourK || opts.Standard != "" {
+		t.Fatalf("only 4K: %+v %v", opts, err)
 	}
 }
 

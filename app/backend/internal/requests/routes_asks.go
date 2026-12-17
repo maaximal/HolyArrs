@@ -166,7 +166,11 @@ func (h *AskHandlers) listAsks(w http.ResponseWriter, r *http.Request) {
 	}
 	// ?kind= takes one kind or several, comma-separated ("movie,show").
 	if k := r.URL.Query().Get("kind"); k != "" {
-		kinds := strings.Split(k, ",")
+		kinds := strings.SplitN(k, ",", 4)
+		if len(kinds) > 3 {
+			webserver.Fail(w, http.StatusBadRequest, "too many kinds")
+			return
+		}
 		for _, one := range kinds {
 			if one != "movie" && one != "show" && one != "artist" {
 				webserver.Fail(w, http.StatusBadRequest, "kind must be movie, show or artist")
@@ -188,6 +192,17 @@ func (h *AskHandlers) listAsks(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		webserver.Internal(w, "api", err)
 		return
+	}
+	filter, summary := r.Context().Value(viewFilterKey{}).(SummaryFilter)
+	if summary {
+		if !mayApprove(r) {
+			HideDeciderNames(vs)
+		}
+		vs, err = filter(r.Context(), vs)
+		if err != nil {
+			webserver.Internal(w, "api", err)
+			return
+		}
 	}
 	// The totals of everything the person may see, whatever the list cuts to.
 	counts := map[string]int{"pending": 0, "processing": 0, "done": 0, "failed": 0, "turned_down": 0}
@@ -213,10 +228,12 @@ func (h *AskHandlers) listAsks(w http.ResponseWriter, r *http.Request) {
 	off, _ := strconv.Atoi(r.URL.Query().Get("offset"))
 	vs = vs[min(max(off, 0), len(vs)):]
 	vs = vs[:min(len(vs), askLimitParam(r, 200))]
-	h.addDetail(r, vs)
-	// Only the page sent: approvers see progress on every ask, others on their own.
-	h.addDownloads(r.Context(), vs, mayApprove(r))
-	webserver.WriteJSON(w, http.StatusOK, map[string]any{"asks": vs, "counts": counts, "total": total})
+	// Summary clients do not display download progress.
+	if !summary {
+		h.addDetail(r, vs)
+		h.addDownloads(r.Context(), vs, mayApprove(r))
+	}
+	webserver.WriteJSON(w, http.StatusOK, AskPage{Asks: vs, Counts: counts, Total: total})
 }
 
 func (h *AskHandlers) askByID(w http.ResponseWriter, r *http.Request) (View, bool) {
@@ -246,16 +263,13 @@ func (h *AskHandlers) getAsk(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func (h *AskHandlers) answerAsk(w http.ResponseWriter, r *http.Request, code int, id int64, extra map[string]any) {
+func (h *AskHandlers) answerAsk(w http.ResponseWriter, r *http.Request, code int, id int64, out AskResult) {
 	vs, err := h.askViews(r, "a.id = ?", id)
 	if err != nil || len(vs) == 0 {
 		webserver.Internal(w, "api", errors.Join(err, errors.New("ask vanished")))
 		return
 	}
-	out := map[string]any{"ask": vs[0]}
-	for k, v := range extra {
-		out[k] = v
-	}
+	out.Ask = vs[0]
 	webserver.WriteJSON(w, code, out)
 }
 
@@ -378,7 +392,7 @@ func (h *AskHandlers) makeAsk(w http.ResponseWriter, r *http.Request) {
 	if res.Joined || res.Already {
 		code = http.StatusOK
 	}
-	h.answerAsk(w, r, code, res.Ask.ID, map[string]any{"joined": res.Joined, "already": res.Already})
+	h.answerAsk(w, r, code, res.Ask.ID, AskResult{Joined: &res.Joined, Already: &res.Already})
 }
 
 const askHelp = `send {"id": "tmdb:<number>"} for a movie, {"kind": "show", "id": "tmdb:<n>" (or tvdb:, tvmaze:, imdb:), "seasons": [1, 2]} for a show (no seasons: the whole show; "episodes": [{"season": 2, "episodes": [1, 2, 5]}] adds single episodes of other seasons; "future_only": true instead of seasons: the future seasons only), or {"kind": "artist", "id": "mbid:<MusicBrainz artist id>", "albums": ["<MusicBrainz album id>"], "editions": {"<album id>": "<release id>"}} for music (no albums: the whole artist; editions optional); any ask may add "follow": false to leave the title off your calendar; a movie or show ask may add "four_k": true to ask for a 4K copy; people who manage the Library may add "library_folder_id" (a Library folder of the title's kind) for where it lands when approved`
@@ -522,11 +536,7 @@ func (h *AskHandlers) approveAsk(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// Notice tells the approver their quality was not used (the copy was there).
-	var extra map[string]any
-	if said != "" {
-		extra = map[string]any{"notice": said}
-	}
-	h.answerAsk(w, r, http.StatusOK, v.ID, extra)
+	h.answerAsk(w, r, http.StatusOK, v.ID, AskResult{Notice: said})
 }
 
 func (h *AskHandlers) turnDownAsk(w http.ResponseWriter, r *http.Request) {
@@ -544,7 +554,7 @@ func (h *AskHandlers) turnDownAsk(w http.ResponseWriter, r *http.Request) {
 		h.askError(w, err)
 		return
 	}
-	h.answerAsk(w, r, http.StatusOK, v.ID, nil)
+	h.answerAsk(w, r, http.StatusOK, v.ID, AskResult{})
 }
 
 func (h *AskHandlers) getAskSettings(w http.ResponseWriter, r *http.Request) {

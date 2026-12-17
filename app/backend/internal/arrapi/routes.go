@@ -21,6 +21,7 @@ import (
 	"github.com/HolyArrs/holyarrs/app/backend/internal/downloads"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/library"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/metadata"
+	"github.com/HolyArrs/holyarrs/app/backend/internal/requests"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/sources"
 )
 
@@ -78,7 +79,11 @@ type Deps struct {
 	Downloads func() *downloads.Manager
 	// Inner returns the route chain below sign-in, which the Seerr side
 	// calls as the key's maker. Nil, or nil returned, answers 503.
-	Inner func() http.Handler
+	Inner      func() http.Handler
+	Requests   *requests.Service
+	RequestsOn func() bool
+	KindOn     func(string) bool
+	Options    func(*http.Request, string) (requests.RequestOptions, error)
 	// SearchWait is how long a hand search waits for its results. Zero
 	// means 90 seconds.
 	SearchWait time.Duration

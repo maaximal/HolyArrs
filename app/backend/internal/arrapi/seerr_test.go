@@ -5,15 +5,20 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/webserver"
+	"github.com/HolyArrs/holyarrs/app/backend/internal/requests"
 )
 
 // seerrFake serves canned answers for the HolyArrs routes the adapter calls and
 // records each call as "METHOD /path?query body".
 type seerrFake struct {
+	mu      sync.Mutex
 	answers map[string]string // "GET /api/v1/asks" (path only) → body
 	codes   map[string]int
 	headers map[string]string // route → a Retry-After to send
@@ -23,6 +28,8 @@ type seerrFake struct {
 }
 
 func (f *seerrFake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
 	b, _ := io.ReadAll(r.Body)
 	who, _ := webserver.From(r.Context())
 	f.scopes = who.Scopes
@@ -42,11 +49,13 @@ func (f *seerrFake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 func seerrServe(t *testing.T, f *seerrFake, method, target, body string) (int, map[string]any) {
 	t.Helper()
 	rt := webserver.NewRouter()
-	(&Handlers{Deps: Deps{Inner: func() http.Handler { return f }}}).Routes(rt)
+	(&Handlers{Deps: Deps{Inner: func() http.Handler { return f }, Options: func(_ *http.Request, kind string) (requests.RequestOptions, error) {
+		return requests.RequestOptions{Standard: "standard", Auto: kind == "movie"}, nil
+	}}}).Routes(rt)
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest(method, target, strings.NewReader(body))
 	// as a person's own API key reaches it: a key with the write scope only
-	req = req.WithContext(webserver.ContextWith(req.Context(), webserver.Caller{UserID: 1, Scopes: []string{webserver.ScopeWrite}}))
+	req = req.WithContext(webserver.ContextWith(req.Context(), webserver.Caller{UserID: 3, Name: "ana", Via: "api_key", Perms: []webserver.Perm{webserver.PermAsk, webserver.PermAutoApprove}, Scopes: []string{webserver.ScopeWrite}}))
 	rt.Mux().ServeHTTP(rec, req)
 	f.got = rec.Header()
 	var out map[string]any
@@ -59,10 +68,10 @@ func seerrServe(t *testing.T, f *seerrFake, method, target, body string) (int, m
 func TestSearchMarksWhatHolyArrsHas(t *testing.T) {
 	f := &seerrFake{answers: map[string]string{
 		"GET /api/v1/titles/lookup": `{"movies":[
-			{"name":"Dune","year":2021,"ids":{"tmdb":"438631"},"poster":"https://image.tmdb.org/t/p/w500/v1t.jpg","title_id":7,"has_4k":true,"votes":900},
+			{"name":"Dune","year":2021,"ids":{"tmdb":"438631"},"poster":"https://image.tmdb.org/t/p/w500/v1t.jpg","ask":{"state":"asked"},"votes":900},
 			{"name":"Dune: Part Two","year":2024,"ids":{"tmdb":"693134"},"votes":100,"ask":{"id":3,"state":"approved"}},
 			{"name":"No TMDB","ids":{"imdb":"tt1"}}]}`,
-		"GET /api/v1/shows/lookup": `{"shows":[{"name":"Dune: Prophecy","year":2024,"ids":{"tmdb":"90228"},"votes":500,"ask_4k":{"id":4,"state":"asked"},"seasons":[{"number":0,"name":"Specials"},{"number":1,"name":"Season 1"}]}]}`,
+		"GET /api/v1/shows/lookup": `{"shows":[{"name":"Dune: Prophecy","year":2024,"ids":{"tmdb":"90228"},"votes":500,"seasons":[{"number":0,"name":"Specials"},{"number":1,"name":"Season 1"}]}]}`,
 	}}
 	code, out := seerrServe(t, f, "GET", "/seerr/api/v1/search?query=dune&page=1", "")
 	if code != 200 {
@@ -83,30 +92,31 @@ func TestSearchMarksWhatHolyArrsHas(t *testing.T) {
 		s4, _ := mi["status4k"].(float64)
 		return [2]float64{s, s4}
 	}
-	if got := states(dune); got != [2]float64{mediaAvailable, mediaAvailable} {
-		t.Errorf("a Library movie with a 4K copy: %v", got)
+	if got := states(dune); got != [2]float64{mediaPending, mediaUnknown} {
+		t.Errorf("a pending movie: %v", got)
 	}
 	if got := states(two); got != [2]float64{mediaProcessing, mediaUnknown} {
 		t.Errorf("an approved movie: %v", got)
 	}
-	if got := states(show); show["name"] != "Dune: Prophecy" || show["mediaType"] != "tv" || got != [2]float64{mediaUnknown, mediaPending} {
-		t.Errorf("a show asked in 4K: %v %v", got, show)
+	if got := states(show); show["name"] != "Dune: Prophecy" || show["mediaType"] != "tv" || got != [2]float64{} {
+		t.Errorf("a new show: %v %v", got, show)
 	}
 	if show["numberOfSeasons"].(float64) != 1 || len(show["seasons"].([]any)) != 2 {
 		t.Errorf("specials are listed, not counted: %v", show)
 	}
-	if strings.Join(f.calls, "|") != "GET /api/v1/titles/lookup?term=dune|GET /api/v1/shows/lookup?source=tmdb&term=dune" {
+	slices.Sort(f.calls)
+	if strings.Join(f.calls, "|") != "GET /api/v1/shows/lookup?source=tmdb&term=dune|GET /api/v1/titles/lookup?term=dune" {
 		t.Errorf("lookups: %v", f.calls)
 	}
 }
 
 func TestRequestBecomesAnAsk(t *testing.T) {
-	askAnswer := `{"ask":{"id":9,"kind":"show","tmdb_id":"95396","seasons":[1,2],"state":"approved","asked_by":{"id":2,"name":"ana","display_name":"Ana B."},"asked_at":"2026-12-07T09:00:00Z"}}`
+	askAnswer := `{"ask":{"id":9,"kind":"show","tmdb_id":"95396","seasons":[1,2],"state":"approved","title_id":123,"asked_by":{"id":2,"name":"ana","display_name":"Ana B."},"asked_at":"2026-12-07T09:00:00Z"}}`
 	for _, c := range []struct {
 		body, want string
 	}{
-		{`{"mediaType":"movie","mediaId":438631}`, `{"four_k":false,"id":"tmdb:438631"}`},
-		{`{"mediaType":"tv","mediaId":95396,"seasons":"all"}`, `{"four_k":false,"id":"tmdb:95396","kind":"show","seasons":null}`},
+		{`{"mediaType":"movie","mediaId":438631}`, `{"quality":"standard","four_k":false,"id":"tmdb:438631"}`},
+		{`{"mediaType":"tv","mediaId":95396,"seasons":"all"}`, `{"quality":"standard","four_k":false,"id":"tmdb:95396","kind":"show"}`},
 		{`{"mediaType":"tv","mediaId":95396,"seasons":[1,2],"is4k":true}`, `{"four_k":true,"id":"tmdb:95396","kind":"show","seasons":[1,2]}`},
 	} {
 		f := &seerrFake{answers: map[string]string{"POST /api/v1/asks": askAnswer}, codes: map[string]int{"POST /api/v1/asks": 201}}
@@ -150,10 +160,15 @@ func TestRefusalKeepsHolyArrsWords(t *testing.T) {
 }
 
 func TestListRequestsPagesAndFilters(t *testing.T) {
+	for _, skip := range []string{"9223372036854775807", "9223372036854775808"} {
+		if code, _ := seerrServe(t, &seerrFake{}, "GET", "/seerr/api/v1/request?take=1&skip="+skip, ""); code != 400 {
+			t.Fatalf("skip %s: %d", skip, code)
+		}
+	}
 	f := &seerrFake{answers: map[string]string{"GET /api/v1/asks": `{"total":45,"asks":[
 		{"id":1,"kind":"movie","tmdb_id":"438631","state":"asked","asked_by":{"id":1,"name":"owner"},"asked_at":"2026-12-07T09:00:00Z"}]}`}}
 	code, out := seerrServe(t, f, "GET", "/seerr/api/v1/request?take=20&skip=20&filter=pending&sort=added", "")
-	if code != 200 || f.calls[0] != "GET /api/v1/asks?kind=movie%2Cshow&limit=20&offset=20&state=asked" {
+	if code != 200 || f.calls[0] != "GET /api/v1/asks?kind=movie%2Cshow&limit=20&offset=20" {
 		t.Fatalf("code %d, calls %v", code, f.calls)
 	}
 	if rs := out["results"].([]any); len(rs) != 1 || rs[0].(map[string]any)["status"].(float64) != 1 {
@@ -163,17 +178,21 @@ func TestListRequestsPagesAndFilters(t *testing.T) {
 	if pi["pages"].(float64) != 3 || pi["page"].(float64) != 2 || pi["results"].(float64) != 45 {
 		t.Errorf("pageInfo: %v", pi)
 	}
-	for filter, want := range map[string]string{
-		"all": "GET /api/v1/asks?kind=movie%2Cshow&limit=20&offset=0", "": "GET /api/v1/asks?kind=movie%2Cshow&limit=20&offset=0",
-		"completed": "GET /api/v1/asks?kind=movie%2Cshow&limit=20&offset=0&state=available", "failed": "",
+
+	f.calls = nil
+	seerrServe(t, f, "GET", "/seerr/api/v1/request?mediaType=tv", "")
+	if len(f.calls) != 1 || f.calls[0] != "GET /api/v1/asks?kind=show&limit=10&offset=0" {
+		t.Fatal(f.calls)
+	}
+	for _, c := range []struct {
+		filter, state string
+		adding, want  bool
+	}{
+		{"failed", "approved", false, true}, {"processing", "approved", false, false}, {"processing", "approved", true, true}, {"unavailable", "asked", false, true}, {"unavailable", "approved", true, true}, {"completed", "available", false, true}, {"pending", "available", false, false}, {"declined", "turned_down", false, true},
 	} {
-		f := &seerrFake{answers: f.answers}
-		_, out := seerrServe(t, f, "GET", "/seerr/api/v1/request?filter="+filter, "")
-		if got := strings.Join(f.calls, ""); got != want {
-			t.Errorf("filter %q called %q, want %q", filter, got, want)
-		}
-		if rs, _ := out["results"].([]any); want == "" && len(rs) != 0 {
-			t.Errorf("filter %q lists %v, want nothing", filter, rs)
+		v := requests.View{Kind: "movie", TMDBID: "7", State: c.state, Adding: c.adding, AskedBy: requests.Who{ID: 5}}
+		if listFilter(c.filter, 5)(v) != c.want || listFilter(c.filter, 6)(v) {
+			t.Errorf("filter %+v", c)
 		}
 	}
 }
@@ -214,15 +233,15 @@ func TestSearchSkipsAHalfThatFails(t *testing.T) {
 }
 
 func TestMeAndConnectRoutes(t *testing.T) {
-	f := &seerrFake{answers: map[string]string{"GET /api/v1/auth/me": `{"id":3,"name":"ana","role":"member","perms":["ask","auto_approve"]}`}}
+	f := &seerrFake{}
 	_, me := seerrServe(t, f, "GET", "/seerr/api/v1/auth/me", "")
-	if me["id"].(float64) != 3 || me["displayName"] != "ana" || int(me["permissions"].(float64)) != 32|262144|524288|128|256|512 {
+	if me["id"].(float64) != 3 || me["displayName"] != "ana" || int(me["permissions"].(float64)) != seerrRequest|autoMovies {
 		t.Errorf("me: %v", me)
 	}
 	if _, st := seerrServe(t, f, "GET", "/seerr/api/v1/status", ""); st["version"] != SeerrVersion {
 		t.Errorf("status: %v", st)
 	}
-	if _, ps := seerrServe(t, f, "GET", "/seerr/api/v1/settings/public", ""); ps["initialized"] != true {
+	if _, ps := seerrServe(t, f, "GET", "/seerr/api/v1/settings/public", ""); ps["initialized"] != true || ps["localLogin"] != false {
 		t.Errorf("public settings: %v", ps)
 	}
 	if code, _ := seerrServe(t, f, "GET", "/seerr/api/v1/movie/abc", ""); code != 404 {
@@ -238,5 +257,168 @@ func TestGetRequestLeavesMusicOut(t *testing.T) {
 		if code, out := seerrServe(t, f, "GET", "/seerr/api/v1/request/7", ""); code != want {
 			t.Errorf("%s: %d %v", kind, code, out)
 		}
+	}
+}
+
+func TestSeerrInvalidSeasons(t *testing.T) {
+	for _, raw := range []string{"[]", "null", "[null]", "[-1]", "false", "[1.2]", "[1]}{}"} {
+		f := &seerrFake{}
+		code, _ := seerrServe(t, f, "POST", "/seerr/api/v1/request", `{"mediaType":"tv","mediaId":1,"seasons":`+raw+"}")
+		if code != 400 || len(f.calls) != 0 {
+			t.Errorf("%s: %d %v", raw, code, f.calls)
+		}
+	}
+}
+func TestSeerrScopeAndApproval(t *testing.T) {
+	c := webserver.Caller{Via: "api_key", Scopes: []string{"read"}, Role: "owner"}
+	if permissions(c, requests.RequestOptions{Standard: "standard"}, requests.RequestOptions{})&(seerrRequest|seerrRequest4K|2) != 0 {
+		t.Fatal("read key advertises writes")
+	}
+	c.Role = "member"
+	c.Scopes = []string{"read", "write"}
+	c.Perms = []webserver.Perm{webserver.PermAsk, webserver.PermAskFourK, webserver.PermAutoApproveShows, webserver.PermAutoApproveFourK}
+	if got := permissions(c, requests.RequestOptions{Standard: "standard", FourK: true}, requests.RequestOptions{Standard: "standard", FourK: true, Auto: true, AutoFourK: true}); got != seerrRequest|seerrRequest4K|autoShows|autoShows4K {
+		t.Fatal(got)
+	}
+}
+func TestSeerrAvailability(t *testing.T) {
+	for _, fourK := range []bool{false, true} {
+		got := request(requests.View{Kind: "movie", TMDBID: "123", State: "available", FourK: fourK}, requests.Copies{}, seerrUser{})
+		if got.Status != requestCompleted || got.Media.Status != mediaUnknown || got.Media.Status4K != mediaUnknown {
+			t.Fatalf("removed title: %+v", got)
+		}
+	}
+	for _, fourK := range []bool{false, true} {
+		c := requests.Copies{}
+		other := &c.FourK
+		if fourK {
+			other = &c.Plain
+		}
+		other.Ready = true
+		got := request(requests.View{Kind: "movie", TMDBID: "123", State: "asked", FourK: fourK}, c, seerrUser{})
+		primary, secondary := got.Media.Status, got.Media.Status4K
+		if fourK {
+			primary, secondary = secondary, primary
+		}
+		if got.Status != requestPending || primary != mediaPending || secondary != mediaAvailable {
+			t.Fatalf("other copy lost: %+v", got)
+		}
+	}
+	for _, c := range []struct {
+		copy requests.CopyStatus
+		want int
+	}{
+		{requests.CopyStatus{Configured: true}, mediaProcessing}, {requests.CopyStatus{Ready: true}, mediaAvailable}, {requests.CopyStatus{Ready: true, Partial: true}, mediaPartial},
+	} {
+		if mediaState(c.copy) != c.want {
+			t.Fatal(c)
+		}
+	}
+	f := &seerrFake{answers: map[string]string{"GET /api/v1/shows/lookup": `{"shows":[{"ids":{"tmdb":"1"},"seasons":[{"number":1,"episode_count":12}]}]}`}}
+	_, out := seerrServe(t, f, "GET", "/seerr/api/v1/tv/1", "")
+	if out["seasons"].([]any)[0].(map[string]any)["episodeCount"] != float64(12) {
+		t.Fatal(out)
+	}
+}
+
+func TestSeerrConcurrentSearch(t *testing.T) {
+	started := make(chan string, 2)
+	release := make(chan struct{})
+	inner := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		started <- r.URL.Path
+		<-release
+		if r.URL.Path == "/api/v1/shows/lookup" {
+			panic("source unavailable")
+		}
+		webserver.WriteJSON(w, 200, requests.MovieResults{Movies: []requests.MovieLookup{}})
+	})
+	h := Seerr(Deps{Inner: func() http.Handler { return inner }})
+	done := make(chan int, 1)
+	go func() {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest("GET", "/seerr/api/v1/search?query=test", nil))
+		done <- rec.Code
+	}()
+	for range 2 {
+		select {
+		case <-started:
+		case <-time.After(5 * time.Second):
+			close(release)
+			t.Fatal("lookups did not run concurrently")
+		}
+	}
+	close(release)
+	select {
+	case st := <-done:
+		if st != 200 {
+			t.Fatal(st)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("search did not return")
+	}
+}
+
+func TestSeerrUnlinkedAndDevice(t *testing.T) {
+	for _, id := range []string{"", "0", "tvdb:42", "-1"} {
+		if listFilter("all", 0)(requests.View{Kind: "show", TMDBID: id}) {
+			t.Errorf("listed %q", id)
+		}
+		f := &seerrFake{answers: map[string]string{"GET /api/v1/asks/3": `{"kind":"show","tmdb_id":"` + id + `"}`}}
+		if st, _ := seerrServe(t, f, "GET", "/seerr/api/v1/request/3", ""); st != 404 {
+			t.Errorf("%q: %d", id, st)
+		}
+	}
+	c := webserver.Caller{Via: "api_key", Scopes: []string{webserver.ScopeApp}, Perms: []webserver.Perm{webserver.PermAsk}}
+	movie := requests.RequestOptions{Standard: "standard", FourK: true}
+	if got := permissions(c, movie, requests.RequestOptions{}); got != 262144|2048 {
+		t.Fatalf("app movie permission %d", got)
+	}
+}
+
+func TestSeerrJoinTVDBOnly(t *testing.T) {
+	f := &seerrFake{answers: map[string]string{"POST /api/v1/asks": `{"ask":{"id":7,"kind":"show","state":"asked","ref":"tvdb:42"}}`}}
+	code, out := seerrServe(t, f, "POST", "/seerr/api/v1/request", `{"mediaType":"tv","mediaId":900,"seasons":[1]}`)
+	if code != 200 || out["media"].(map[string]any)["tmdbId"] != float64(900) {
+		t.Fatalf("%d: %v", code, out)
+	}
+}
+
+func TestSeerrSummarySelection(t *testing.T) {
+	older := time.Unix(1, 0)
+	newer := time.Unix(2, 0)
+	changed := time.Unix(3, 0)
+	views := []requests.View{
+		{ID: 1, Kind: "movie", TMDBID: "1", State: "asked", AskedAt: older, DecidedAt: &changed},
+		{ID: 2, Kind: "movie", TMDBID: "2", State: "available", AskedAt: newer},
+		{ID: 3, Kind: "movie", TMDBID: "3", State: "asked", QualityExtra: true},
+		{ID: 4, Kind: "show", TMDBID: "4", State: "available", QualityExtra: true, FourK: true, AskedAt: older},
+	}
+	for _, tc := range []struct {
+		filter, sort string
+		want         []int64
+	}{
+		{"", "added", []int64{2, 4, 1}},
+		{"", "modified", []int64{1, 2, 4}},
+		{"available", "added", []int64{4}},
+		{"unavailable", "added", []int64{2, 1}},
+		{"completed", "added", []int64{2, 4}},
+	} {
+		s := requestSelection{filter: tc.filter, sort: tc.sort, copies: map[requests.CopyLookup]requests.Copies{views[3].CopyLookup(): {FourK: requests.CopyStatus{Ready: true}}, views[1].CopyLookup(): {FourK: requests.CopyStatus{Ready: true}}}}
+		got, err := s.selectViews(t.Context(), &seerr{}, slices.Clone(views))
+		var ids []int64
+		for _, v := range got {
+			ids = append(ids, v.ID)
+		}
+		if err != nil || !slices.Equal(ids, tc.want) {
+			t.Errorf("%s %s got %v, want %v: %v", tc.filter, tc.sort, ids, tc.want, err)
+		}
+	}
+}
+
+func TestSeerrSeasonLookupsShareCopies(t *testing.T) {
+	var selection requestSelection
+	views := []requests.View{{ID: 1, Kind: "show", TMDBID: "12", Seasons: []int{1}}, {ID: 2, Kind: "show", TMDBID: "12", Seasons: []int{2}}, {ID: 3, Kind: "movie", TMDBID: "12"}}
+	if err := selection.load(t.Context(), &seerr{}, views); err != nil || len(selection.copies) != 2 {
+		t.Fatalf("copies: %v %v", selection.copies, err)
 	}
 }

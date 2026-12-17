@@ -315,6 +315,7 @@ azp
 back
 back_total
 backdrop
+backdropPath
 backdrop_path
 backdrops
 backgrounds
@@ -527,6 +528,7 @@ cpus
 crawl_hours
 crawl_kbps
 created
+createdAt
 created_at
 created_by
 credits
@@ -621,6 +623,7 @@ diskspace2
 dismissed
 display
 displayFont
+displayName
 display_name
 display_priorities
 display_priority
@@ -769,6 +772,7 @@ explicit
 explicit_lyrics
 ext_name
 external
+externalIds
 external_id
 external_ids
 externals
@@ -828,6 +832,7 @@ finished_at
 finished_by
 first
 first-release-date
+firstAirDate
 firstAired
 first_air
 first_air_date
@@ -921,6 +926,7 @@ gate_reason
 gate_skipped
 generated_at
 genre
+genreIds
 genre_ids
 genre_name
 genres
@@ -1399,6 +1405,7 @@ mode
 mode_locked
 model
 models
+modifiedBy
 modifier
 moment
 moments
@@ -1561,6 +1568,7 @@ not_sent
 note
 notes
 notes_short
+notice
 notifications
 nth
 numSeeders
@@ -1571,6 +1579,7 @@ num_leechs
 num_peers
 num_seeds
 number
+numberOfSeasons
 number_of_episodes
 number_of_seasons
 nzb_key
@@ -1615,6 +1624,7 @@ origin_country
 original
 originalFilePath
 originalLanguage
+originalName
 originalNetwork
 originalTitle
 original_language
@@ -1675,6 +1685,7 @@ packages
 packs
 page
 pageInfo
+pageSize
 pages
 pagination
 pairs
@@ -1770,6 +1781,7 @@ player
 playerStoryboardSpecRenderer
 plays
 plex
+plexUsername
 plex_available
 plex_friends
 plex_label
@@ -1791,6 +1803,7 @@ position
 position_ms
 posted_at
 poster
+posterPath
 poster_path
 posters
 prebuild_min_hours
@@ -1992,6 +2005,7 @@ repo
 report
 report_id
 requested
+requestedBy
 requested_by
 requests
 require_two_factor_admins
@@ -2319,6 +2333,7 @@ state_label
 statistics
 stats
 status
+status4k
 statusMessages
 step
 step_reached
@@ -2472,6 +2487,8 @@ torrents_removed
 total
 totalEpisodeCount
 totalLength
+totalPages
+totalResults
 total_bytes
 total_downloaded
 total_pages
@@ -2590,6 +2607,7 @@ update_check_local
 update_check_url
 update_prerelease
 updated
+updatedAt
 updated_at
 upgrade
 upgradeAllowed
@@ -2623,6 +2641,7 @@ used_at
 used_by
 usenet_delay
 user
+userType
 user_agent
 user_code
 user_fingerprint
@@ -2660,6 +2679,8 @@ view
 viewers
 vip
 vote
+voteAverage
+voteCount
 vote_average
 vote_count
 votes

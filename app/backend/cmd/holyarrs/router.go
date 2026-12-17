@@ -193,10 +193,12 @@ func (a *handlers) Handler() http.Handler {
 func (a *handlers) Chain(rt *webserver.Router) http.Handler {
 	m := rt.Mux()
 	if a.s.Auth != nil {
-		a.ai.Inner = a.kidGate(m, a.controls.PartGate(m, accounts.Gate(m)))
+		a.inner = a.kidGate(m, a.controls.PartGate(m, accounts.Gate(m)))
+		a.ai.Inner = a.inner
 		return webserver.SecureHeaders(accounts.FunnelWall(a.arr().Gate(a.s.Auth.Middleware(wrapMux(accounts.LiveRecheck(a.s.Live, a.settingsLog().Wrap(a.status.ForgetOnWrite(a.kidGate(m, a.controls.PartGate(m, accounts.Gate(m)))))))))))
 	}
-	a.ai.Inner = a.controls.PartGate(m, m)
+	a.inner = a.controls.PartGate(m, m)
+	a.ai.Inner = a.inner
 	return webserver.SecureHeaders(accounts.FunnelWall(a.arr().Gate(wrapMux(a.settingsLog().Wrap(a.status.ForgetOnWrite(a.controls.PartGate(m, m)))))))
 }
 

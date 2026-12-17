@@ -38,6 +38,9 @@ test('a part that is off hides its pages and says so on a direct link', async ()
 	await expect(main.getByRole('link', { name: /^Requests/ })).toBeVisible();
 	expect(await control(page, '/parts/wishlist/off')).toBe(200);
 	expect(await control(page, '/parts/music/off')).toBe(200);
+	await page.goto('/settings/api');
+	await expect(page.getByTestId('seerr-on')).toBeVisible();
+	await expect(page.getByTestId('seerr-api-on')).toHaveCount(0);
 
 	await page.goto('/library');
 	await expect(main.getByRole('link', { name: 'Movies' })).toBeVisible();
@@ -79,6 +82,8 @@ test('a part that is off hides its pages and says so on a direct link', async ()
 test('turned on again, every page is back with its data', async () => {
 	expect(await control(page, '/parts/music/on')).toBe(200);
 	expect(await control(page, '/parts/wishlist/on')).toBe(200);
+	await page.goto('/settings/api');
+	await expect(page.getByTestId('seerr-api-on')).toBeVisible();
 	await page.goto('/requests');
 	await expect(page.getByTestId('part-off')).toHaveCount(0);
 	await expect(page.getByRole('heading', { level: 1, name: 'Requests' })).toBeVisible();

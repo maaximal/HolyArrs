@@ -14,6 +14,7 @@ import (
 	"github.com/HolyArrs/holyarrs/app/backend/internal/library"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/mediafiles"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/migrate"
+	"github.com/HolyArrs/holyarrs/app/backend/internal/requests"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/sources"
 )
 
@@ -104,21 +105,24 @@ func (o oldApps) SetOn(ctx context.Context, by domain.Actor, on bool) error {
 
 // arr is the arr API: the Sonarr and Radarr prefixes and their settings.
 func (a *handlers) arr() *arrapi.Handlers {
+	kindOn := func(kind string) bool {
+		p, known := parts.ForTitleKind(kind)
+		return known && a.partIsOn(p)
+	}
 	return &arrapi.Handlers{
 		Deps: arrapi.Deps{Store: a.s.Store, Library: a.s.Library, Metadata: a.s.Metadata, Queue: a.s.Queue,
 			Picture: a.oldAppPicture, Secrets: a.s.Secrets, SourceSaved: a.publishSource, SourceRemoved: a.forgetSource,
-			Search: a.s.Search, Downloads: a.downloadsManager, Inner: a.aiInner},
+			Search: a.s.Search, Downloads: a.downloadsManager, Inner: func() http.Handler { return a.inner }, Requests: a.s.Asks,
+			RequestsOn: func() bool { return a.partIsOn(parts.Wishlist) },
+			KindOn:     kindOn,
+			Options: func(r *http.Request, kind string) (requests.RequestOptions, error) {
+				if a.s.Asks == nil || !kindOn(kind) {
+					return requests.RequestOptions{}, nil
+				}
+				return a.s.Asks.RequestOptions(r.Context(), a.person(r), kind)
+			}},
 		Auth: a.s.Auth,
 	}
-}
-
-// aiInner is the route chain below sign-in that the Seerr side calls.
-// Nil before the router is built.
-func (a *handlers) aiInner() http.Handler {
-	if a.ai == nil {
-		return nil
-	}
-	return a.ai.Inner
 }
 
 // downloadsManager is the Downloads page's Manager, so the arr API removes
