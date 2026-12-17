@@ -412,3 +412,51 @@ func withQuality(a *domain.Ask, l QualityLine) {
 	a.Quality, a.QualityName, a.QualityRulesID, a.QualityExtra = l.ID, shownName(l), l.PickRulesID, l.Extra
 	a.FourK = l.ID == QualityFourK
 }
+
+// RequestOptions describes the choices offered to clients that distinguish
+// regular requests from 4K but have no picker for custom quality lines.
+type RequestOptions struct {
+	Standard               string
+	FourK, Auto, AutoFourK bool
+}
+
+func (s *Service) RequestOptions(ctx context.Context, p Person, kind string) (RequestOptions, error) {
+	var out RequestOptions
+	if partHidden(p, kind) != nil {
+		return out, nil
+	}
+	db := s.Store.Read()
+	set, err := ReadSettings(ctx, db)
+	if err != nil {
+		return out, err
+	}
+	if err = loadPersonQualities(ctx, db, &p); err != nil {
+		return out, err
+	}
+	lines, err := qualityLines(ctx, db, set, kind)
+	if err != nil {
+		return out, err
+	}
+	for _, l := range offered(lines, p, kind) {
+		if l.ID == QualityFourK {
+			out.FourK = true
+		} else if !l.Extra && (out.Standard == "" || l.ID == QualityStandard) {
+			out.Standard = l.ID
+		}
+	}
+	out.Auto = out.Standard != "" && s.autoApproves(ctx, p, kind == "show", false)
+	out.AutoFourK = out.FourK && s.autoApproves(ctx, p, kind == "show", true)
+	return out, nil
+}
+
+// FourKEnabled describes server setup before a request app signs in.
+func (s *Service) FourKEnabled(ctx context.Context, kind string) bool {
+	db := s.Store.Read()
+	set, err := ReadSettings(ctx, db)
+	if err != nil {
+		return false
+	}
+	lines, err := qualityLines(ctx, db, set, kind)
+	l, ok := lineByID(lines, QualityFourK)
+	return err == nil && ok && l.Ready && !l.Hidden
+}

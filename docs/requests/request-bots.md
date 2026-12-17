@@ -10,10 +10,11 @@ Every ask goes through the normal request rules: permissions, weekly limits and 
 
 ## Turn it on
 
-The owner or an admin turns it on once:
+Add `seerr_api` to [HOLYARRS_FLAGS](../run/updates.md#held-back-features) and restart HolyArrs. The owner or an admin can then turn it on.
 
-1. Open **Settings > API Keys**.
-2. On the **Seerr API** card, switch on **Answer request apps**. The card then shows the server address for the apps.
+1. Check that [**Requests** is on](../run/parts-safe-mode.md) in **Settings > Features**.
+2. Open **Settings > API Keys**.
+3. On the **Seerr API** card, switch on **Answer request apps**. The card then shows the server address for the apps.
 
 It does not need the Old-app API switch, and arr API keys don't work here.
 
@@ -36,7 +37,7 @@ In the app's Seerr or Overseerr settings, enter:
 | API key | Your own key from **My account > API keys** |
 
 Save in the app and search for a title.
-You should see results, and titles already in HolyArrs marked as available.
+Search shows the status of the regular and 4K copies separately.
 
 ## How a request moves
 
@@ -44,7 +45,9 @@ You should see results, and titles already in HolyArrs marked as available.
 |---|---|
 | Pending | **Waiting for approval** |
 | Approved, Processing | Approved, being added or searched for |
-| Available | In the Library |
+| Partially available | Some episodes are in the Library |
+| Available | The requested copy has files in the Library |
+| Failed | HolyArrs could not add the title, or it was removed |
 | Declined | Declined |
 
 People who may auto-approve get their asks approved at once. HolyArrs then adds the title and searches for it. Everyone else waits for the owner or an admin, as in [Requests](index.md).
@@ -59,11 +62,13 @@ People who may auto-approve get their asks approved at once. HolyArrs then adds 
 | Ask for a movie | A movie request |
 | Ask for a show | A show request, for chosen seasons or all seasons |
 | Ask in 4K | A 4K request, if that person may ask for 4K |
-| List requests | The requests you may see. Approvers see everyone's |
+| List requests | Your movie and show requests with a TMDB ID. Approvers also see other people's requests with a TMDB ID |
 
 ## What does not work
 
 - Music. Apps built for Seerr have no music, and music requests are left out of the lists.
+- Separate custom copies, such as a dub kept beside the original. The app can distinguish only regular and 4K requests.
+- Requests without a TMDB ID, such as a show added using only TVDB. If you ask for that show using a TMDB ID, the app can confirm that you joined the existing request. The original request keeps its TVDB ID, so it still does not appear in the app’s list or request details. Open **Requests** in HolyArrs to follow it.
 - Browsing, trending and genre pages. Only search by name.
 - Approving, declining or deleting from the app. Do that on **Requests**.
 - Signing in with a name and password, Plex or Jellyfin in the app. Use your API key.
@@ -72,12 +77,11 @@ People who may auto-approve get their asks approved at once. HolyArrs then adds 
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| The app gets 404 | **Answer request apps** is off, the address misses `/seerr`, or the URL base is wrong | Ask an admin to switch it on, and add `/seerr` after the address and port |
+| The app gets 404 | **Requests** or **Answer request apps** is off, the address misses `/seerr`, or the URL base is wrong | Ask an admin to switch it on, and add `/seerr` after the address and port |
 | The app gets 401 | Wrong or revoked key | Make a new key in **My account > API keys** and paste it |
 | The app gets 403 when asking | The key may only look (read scope) | Make a key with read and write |
 | A request is refused | The person hit a weekly limit or has no permission to ask | See [Weekly limits and Request rules](settings.md) |
 | Search finds no shows or no movies | That part is off, or the title source is down | Check the part in Settings and try again |
-| A title shows as available before it plays | HolyArrs has added it, and the file is still on its way | Wait for the download, or check **Downloads** |
 
 ## For experts
 
@@ -85,7 +89,7 @@ People who may auto-approve get their asks approved at once. HolyArrs then adds 
 
 - Address: `/seerr/api/v1/...`, the same paths Seerr uses: `status`, `settings/public`, `auth/me`, `search`, `movie/{tmdbId}`, `tv/{tmdbId}`, `request` and `request/{id}`.
 - Key: a HolyArrs API key in the `X-Api-Key` header. `status` and `settings/public` answer without one, as in Seerr, because apps test the address with them first.
-- Each call runs one HolyArrs route as the key's person, with the key's own scopes, so every HolyArrs rule applies. A request is `POST /api/v1/asks`.
+- Search and requests use the key holder's permissions and the key's scopes. Apps send `POST /seerr/api/v1/request`. HolyArrs passes it to `POST /api/v1/asks`.
 - Search answers everything on page 1, the most voted first.
 
 </details>

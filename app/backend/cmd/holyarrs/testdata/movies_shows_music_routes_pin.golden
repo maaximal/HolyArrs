@@ -564,6 +564,7 @@
           "network": "string",
           "seasons": [
             {
+              "episode_count": "number",
               "name": "string",
               "number": "number"
             }

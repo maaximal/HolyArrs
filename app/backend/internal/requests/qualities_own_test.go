@@ -201,3 +201,17 @@ func TestOwnShowLineLandsInItsFolder(t *testing.T) {
 		t.Fatalf("folder %d want %d %v", folder, lf.ID, err)
 	}
 }
+
+func TestSeerrExtraLineIsNotStandard(t *testing.T) {
+	r := newRig(t)
+	rules := rulesID(t, r, mediafiles.GoodEverydayName)
+	saveQualities(t, r, func(q *QualityLists) {
+		q.Movie[0].Hidden = true
+		q.Movie[1].Hidden = true
+		q.Movie = append(q.Movie, QualityLine{ID: "own-dub", Name: "Dub", PickRulesID: rules, OwnCopy: true})
+	})
+	opts, err := r.svc.RequestOptions(t.Context(), r.ana, "movie")
+	if err != nil || opts.Standard != "" || opts.FourK {
+		t.Fatalf("separate copy: %+v %v", opts, err)
+	}
+}

@@ -9,12 +9,13 @@ import (
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/accounts"
 	domain "github.com/HolyArrs/holyarrs/app/backend/internal/core/model"
+	"github.com/HolyArrs/holyarrs/app/backend/internal/core/startup"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/webserver"
-	"github.com/HolyArrs/holyarrs/app/backend/internal/health"
 )
 
 // Setting keys in the this_app group. A missing key means off.
 const (
+	settingSeerr      = "seerr_api"
 	settingOn         = "old_app_api"
 	settingDeleteFile = "old_app_api_delete_files"
 )
@@ -127,13 +128,20 @@ func (h *Handlers) Gate(next http.Handler) http.Handler {
 		}
 		// The Seerr API has its own switch, and answers two calls without a key.
 		if p := r.URL.Path; p == seerrPrefix || strings.HasPrefix(p, seerrPrefix+"/") {
-			if !health.SeerrAPIOn(r.Context(), h.Store) {
+			w.Header().Set("Cache-Control", "private, no-store")
+			if !h.seerrSupported() || !h.switchOn(r.Context(), settingSeerr) {
 				http.NotFound(w, r)
 				return
 			}
-			if open := seerrOpen[strings.TrimSuffix(p, "/")]; open != nil && r.Method == http.MethodGet {
-				open(w, r)
-				return
+			if r.Method == http.MethodGet {
+				switch strings.TrimSuffix(p, "/") {
+				case seerrPrefix + "/api/v1/status":
+					status(w, r)
+					return
+				case seerrPrefix + "/api/v1/settings/public":
+					h.Deps.publicSettings(w, r)
+					return
+				}
 			}
 		}
 		next.ServeHTTP(w, r)
@@ -178,8 +186,12 @@ func (h *Handlers) answer(r *http.Request) (map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
-	return map[string]any{"enabled": h.On(r.Context()), "delete_files": h.deleteFilesOn(r.Context()), "sides": sides,
-		"versions": map[string]string{"sonarr": SonarrVersion, "radarr": RadarrVersion, "lidarr": LidarrVersion}, "pushed": pushed}, nil
+	out := map[string]any{"enabled": h.On(r.Context()), "delete_files": h.deleteFilesOn(r.Context()), "sides": sides,
+		"versions": map[string]string{"sonarr": SonarrVersion, "radarr": RadarrVersion, "lidarr": LidarrVersion}, "pushed": pushed}
+	if h.seerrSupported() {
+		out["seerr_api"] = h.switchOn(r.Context(), settingSeerr)
+	}
+	return out, nil
 }
 
 // PushedFormat is a format an app sent to a side: whether it became a
@@ -226,6 +238,10 @@ func (h *Handlers) pushed(ctx context.Context) (map[string]any, error) {
 	return map[string]any{"formats": formats, "profiles": profiles}, nil
 }
 
+func (h *Handlers) seerrSupported() bool {
+	return startup.FeatureOn(startup.SeerrAPI) && (h.RequestsOn == nil || h.RequestsOn())
+}
+
 func (h *Handlers) getSettings(w http.ResponseWriter, r *http.Request) {
 	v, err := h.answer(r)
 	if err != nil {
@@ -237,13 +253,18 @@ func (h *Handlers) getSettings(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handlers) putSettings(w http.ResponseWriter, r *http.Request) {
 	var in struct {
+		SeerrAPI    *bool `json:"seerr_api"`
 		Enabled     *bool `json:"enabled"`
 		DeleteFiles *bool `json:"delete_files"`
 	}
-	if !webserver.Decode(w, r, &in, `send {"enabled": true} and/or {"delete_files": false}`) {
+	if !webserver.Decode(w, r, &in, `send one or more of enabled, delete_files and seerr_api as booleans`) {
 		return
 	}
-	if err := h.SaveSwitches(r.Context(), actor(r), in.Enabled, in.DeleteFiles); err != nil {
+	if in.SeerrAPI != nil && !h.seerrSupported() {
+		http.NotFound(w, r)
+		return
+	}
+	if err := saveSwitches(r.Context(), h.Store, actor(r), map[string]*bool{settingOn: in.Enabled, settingDeleteFile: in.DeleteFiles, settingSeerr: in.SeerrAPI}); err != nil {
 		webserver.Internal(w, "arrapi", err)
 		return
 	}

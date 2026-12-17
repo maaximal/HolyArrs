@@ -14,11 +14,15 @@
 	import { toasts } from '#lib/core/toasts.svelte.ts';
 	import { pushedRows, type Pushed } from './pushed.ts';
 
+	import SeerrApiCard from './SeerrApiCard.svelte';
+
+	let { showRequests = false }: { showRequests?: boolean } = $props();
+
 	// Seerr and Overseerr send approved requests to Sonarr and Radarr; this card switches on HolyArrs's small API that answers them in their place. Each side gets its own key, shown once.
 	type Side = 'sonarr' | 'radarr' | 'lidarr';
 	interface Key { side: Side; hint: string; owner: string; owner_active: boolean; created_at: string; last_used_at?: string }
 	interface SideView { side: Side; path: string; url: string; key?: Key }
-	interface Answer { enabled: boolean; delete_files: boolean; sides: SideView[]; pushed?: Pushed }
+	interface Answer { seerr_api?: boolean; enabled: boolean; delete_files: boolean; sides: SideView[]; pushed?: Pushed }
 
 	const sideWord: Record<Side, { app: string }> = {
 		sonarr: { app: 'Sonarr' },
@@ -36,20 +40,25 @@
 	let fresh = $state<{ side: Side; key: string } | null>(null);
 
 	async function load() {
+		const ownsBusy = !busy;
+		if (ownsBusy) busy = 'load';
 		error = '';
 		try {
 			a = await api.get<Answer>('/settings/old-app-api');
 		} catch (err) {
 			if (err instanceof ApiError && err.status === 404) gone = true;
 			else error = message(err);
+		} finally {
+			if (ownsBusy) busy = '';
 		}
 	}
 	onMount(load);
 
-	async function put(body: Partial<Pick<Answer, 'enabled' | 'delete_files'>>, what: string, el?: HTMLInputElement) {
+	async function put(body: Partial<Pick<Answer, 'enabled' | 'delete_files' | 'seerr_api'>>, what: string, el?: HTMLInputElement) {
 		busy = what;
 		try {
 			a = await api.put<Answer>('/settings/old-app-api', body);
+			if (body.seerr_api !== undefined) toasts.push(a.seerr_api ? t('arrapi.seerrApi.on') : t('arrapi.seerrApi.off'), 'ok');
 		} catch (err) {
 			if (el) el.checked = !el.checked;
 			toasts.push(t('arrapi.seerr.saveFail'), 'fail', { body: message(err) });
@@ -60,7 +69,9 @@
 	}
 
 	async function makeKey(side: Side) {
+		if (busy) return;
 		if (a?.sides.find((s) => s.side === side)?.key && !(await ask(t('arrapi.seerr.replaceConfirm', { app: sideWord[side].app }), { yes: t('ui.ask.replace'), danger: true }))) return;
+		if (busy) return;
 		busy = 'key-' + side;
 		try {
 			const r = await api.post<{ key: string }>(`/settings/old-app-api/keys/${side}`);
@@ -76,6 +87,7 @@
 
 	async function removeKey(side: Side) {
 		if (!(await ask(t('arrapi.seerr.removeConfirm', { app: sideWord[side].app, what: sideWhatLower(side) }), { yes: t('ui.ask.remove'), danger: true }))) return;
+		if (busy) return;
 		busy = 'del-' + side;
 		try {
 			await api.del(`/settings/old-app-api/keys/${side}`);
@@ -102,16 +114,16 @@
 {#if !gone}
 	<SettingsCard id="seerr-card" title={t('arrapi.seerr.title')} description={t('arrapi.seerr.description')} icon="inbox">
 		{#if error && !a}
-			<LoadError hasData={false} message={error} onretry={load} />
+			<LoadError hasData={false} message={error} busy={!!busy} onretry={load} />
 		{:else if !a}
 			<p class="hint">{t('arrapi.seerr.loading')}</p>
 		{:else}
-			{#if error}<LoadError hasData message={error} onretry={load} />{/if}
+			{#if error}<LoadError hasData message={error} busy={!!busy} onretry={load} />{/if}
 			<div class="srow">
 				<div class="txt"><label for="seerr-on">{t('arrapi.seerr.answer')}</label></div>
 				<div class="ctl">
 					<label class="switch">
-						<input id="seerr-on" type="checkbox" checked={a.enabled} disabled={busy === 'on'} aria-busy={busy === 'on'} onchange={(e) => put({ enabled: e.currentTarget.checked }, 'on', e.currentTarget)} data-testid="seerr-on" />
+						<input id="seerr-on" type="checkbox" checked={a.enabled} disabled={!!busy} aria-busy={busy === 'on'} onchange={(e) => put({ enabled: e.currentTarget.checked }, 'on', e.currentTarget)} data-testid="seerr-on" />
 						<span class="sw" aria-hidden="true"></span>
 					</label>
 				</div>
@@ -134,9 +146,9 @@
 						<div class="ctl">
 							<Button variant="plain" type="button" onclick={() => copy(s.path, t('arrapi.seerr.urlCopied'))} aria-label={t('arrapi.seerr.copyUrl', { app: sideWord[s.side].app })}><Icon name="copy" size={16} /></Button>
 							{#if s.key}
-								<Button variant="plain" type="button" onclick={() => removeKey(s.side)} aria-busy={busy === 'del-' + s.side}>{t('arrapi.seerr.removeKey')}</Button>
+								<Button variant="plain" type="button" onclick={() => removeKey(s.side)} disabled={!!busy} aria-busy={busy === 'del-' + s.side}>{t('arrapi.seerr.removeKey')}</Button>
 							{/if}
-							<Button type="button" onclick={() => makeKey(s.side)} aria-busy={busy === 'key-' + s.side}>{s.key ? t('arrapi.seerr.newKey') : t('arrapi.seerr.makeKey')}</Button>
+							<Button type="button" onclick={() => makeKey(s.side)} disabled={!!busy} aria-busy={busy === 'key-' + s.side}>{s.key ? t('arrapi.seerr.newKey') : t('arrapi.seerr.makeKey')}</Button>
 						</div>
 						{#if fresh?.side === s.side}
 							<div class="below fresh" role="status" data-testid="seerr-fresh">
@@ -167,7 +179,7 @@
 					<div class="txt"><label for="seerr-delete">{t('arrapi.seerr.deleteFiles')}</label><span class="hint">{t('arrapi.seerr.deleteFilesHint')}</span></div>
 					<div class="ctl">
 						<label class="switch">
-							<input id="seerr-delete" type="checkbox" checked={a.delete_files} disabled={busy === 'delete'} aria-busy={busy === 'delete'} onchange={(e) => put({ delete_files: e.currentTarget.checked }, 'delete', e.currentTarget)} data-testid="seerr-delete" />
+							<input id="seerr-delete" type="checkbox" checked={a.delete_files} disabled={!!busy} aria-busy={busy === 'delete'} onchange={(e) => put({ delete_files: e.currentTarget.checked }, 'delete', e.currentTarget)} data-testid="seerr-delete" />
 							<span class="sw" aria-hidden="true"></span>
 						</label>
 					</div>
@@ -175,6 +187,9 @@
 			{/if}
 		{/if}
 	</SettingsCard>
+	{#if showRequests && a?.seerr_api !== undefined}
+		<SeerrApiCard on={a.seerr_api} busy={!!busy} save={(el) => put({ seerr_api: el.checked }, 'requests', el)} />
+	{/if}
 {/if}
 
 <style>

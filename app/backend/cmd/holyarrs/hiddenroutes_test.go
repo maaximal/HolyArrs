@@ -20,6 +20,9 @@ func TestNoHiddenRoutes(t *testing.T) {
 	root := filepath.Join("..", "..")
 	call := regexp.MustCompile(`\b(\w+)\.(HandleFunc|Handle)\(\s*([^,)]*)`)
 	read := regexp.MustCompile(`^"([A-Z]+ /api/v1/[^"]*)"$`)
+	// These are literal paths in the compatibility mux, documented in
+	// api-routes.md separately from the native /api/v1 OpenAPI spec.
+	seerr := regexp.MustCompile(`^"(GET|POST) /seerr/api/v1/[^"]+"$`)
 	var dirs []string
 	for _, d := range routePackages {
 		abs, _ := filepath.Abs(d)
@@ -53,6 +56,9 @@ func TestNoHiddenRoutes(t *testing.T) {
 				continue
 			}
 			if !strings.Contains(arg, "/api/") {
+				continue
+			}
+			if filepath.ToSlash(path) == "../../internal/arrapi/seerr.go" && seerr.MatchString(arg) {
 				continue
 			}
 			if !read.MatchString(arg) {

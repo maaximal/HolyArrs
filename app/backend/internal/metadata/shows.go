@@ -66,8 +66,9 @@ type Show struct {
 
 // Season is one season of a looked-up show; 0 holds the specials.
 type Season struct {
-	Number int    `json:"number"`
-	Name   string `json:"name,omitempty"`
+	EpisodeCount int    `json:"episode_count,omitempty"`
+	Number       int    `json:"number"`
+	Name         string `json:"name,omitempty"`
 }
 
 // Episode is one episode in the source's aired numbering. AirDay is the

@@ -33,6 +33,9 @@ func TestOwnerAsksWaitWhenSwitchIsOff(t *testing.T) {
 	if err := SaveSettings(ctx, r.st, s, domain.System); err != nil {
 		t.Fatal(err)
 	}
+	if opts, err := r.svc.RequestOptions(ctx, owner, "movie"); err != nil || opts.Auto || opts.AutoFourK {
+		t.Fatalf("owner approval off: %+v %v", opts, err)
+	}
 	res, err := r.svc.Ask(ctx, owner, "693134")
 	if err != nil || res.Ask.State != domain.AskAsked {
 		t.Fatalf("owner ask with switch off %+v %v", res.Ask, err)

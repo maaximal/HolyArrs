@@ -115,6 +115,7 @@ var RouteScopes = map[string]string{
 	"PUT /lidarr/":                                               webserver.ScopeCompat,
 	"DELETE /lidarr/":                                            webserver.ScopeCompat,
 	"GET /api/v1/settings/old-app-api":                           webserver.ScopeAdmin,
+	"PUT /api/v1/settings/old-app-api":                           webserver.ScopeAdmin,
 	"POST /api/v1/settings/old-app-api/keys/{side}":              webserver.ScopeAdmin,
 	"DELETE /api/v1/settings/old-app-api/keys/{side}":            webserver.ScopeAdmin,
 
@@ -365,4 +366,10 @@ func init() {
 	} {
 		RoutePerms[r] = p
 	}
+}
+
+// CanSubmitRequests checks both the adapter and the native request gate.
+// Device sign-ins are evaluated by the same route rules as personal keys.
+func CanSubmitRequests(c webserver.Caller) bool {
+	return c.Has(webserver.PermAsk) && routeScopeOK(c, "POST /seerr/") && routeScopeOK(c, "POST /api/v1/asks")
 }

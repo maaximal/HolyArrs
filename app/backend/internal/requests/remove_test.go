@@ -358,6 +358,16 @@ func TestFailedWaitsForTheTitleToBeAdded(t *testing.T) {
 	}
 	decidedAgo(t, r, ids[0], 10*time.Second)
 	decidedAgo(t, r, ids[1], 10*time.Minute)
+	for tmdb, active := range map[string]bool{"693134": true, "900002": false} {
+		states, err := r.svc.CopyStatuses(ctx, []CopyLookup{{Kind: "movie", TMDB: tmdb}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		brief := states[0].Plain.Ask
+		if err != nil || (brief != nil) != active {
+			t.Fatalf("active %s: %v %v", tmdb, brief, err)
+		}
+	}
 	vs, _ := r.svc.Views(ctx, "1 = 1")
 	for _, v := range vs {
 		if v.Adding != (v.ID == ids[0]) || v.Failed() != (v.ID == ids[1]) {

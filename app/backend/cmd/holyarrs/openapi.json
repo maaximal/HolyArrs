@@ -33712,7 +33712,7 @@
     },
     "/api/v1/settings/old-app-api": {
       "get": {
-        "description": "Whether the arr API is on, whether a delete from those apps may take files, and per side (sonarr, radarr) the address to paste into Seerr or Overseerr and the key's hint, maker and last use. Key values are never shown here.",
+        "description": "Whether the arr API is on, whether a delete from those apps may take files, whether the separate Seerr API is on (seerr_api when supported), and per side (sonarr, radarr, lidarr) the address to paste into Seerr or Overseerr and the key's hint, maker and last use. Key values are never shown here.",
         "responses": {
           "200": {
             "description": "OK"
@@ -33724,7 +33724,7 @@
         "x-holyarrs-scope": "admin"
       },
       "put": {
-        "description": "Send enabled and/or delete_files (both off by default). While off, /sonarr/ and /radarr/ answer 404.",
+        "description": "Send one or more booleans. enabled controls the arr API, delete_files allows file deletion, and seerr_api independently controls /seerr/ when supported. All default to off.",
         "responses": {
           "200": {
             "description": "OK"
@@ -33733,7 +33733,7 @@
         "summary": "Turn the arr API on or off",
         "x-holyarrs-part": "core",
         "x-holyarrs-permission": "settings",
-        "x-holyarrs-scope": "write"
+        "x-holyarrs-scope": "admin"
       }
     },
     "/api/v1/settings/old-app-api/keys/{side}": {

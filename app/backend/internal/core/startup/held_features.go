@@ -6,6 +6,7 @@ import (
 
 // The held-back features, by switch name.
 const (
+	SeerrAPI      = "seerr_api"
 	AIApps        = "ai_apps"         // AI connector (MCP) and AI keys
 	RowTitleStats = "row_title_stats" // Explore row titles statistics (owner table)
 	GoBack        = "go_back"         // Go back to the previous version steps
@@ -17,7 +18,7 @@ const (
 // wiring calls it once; calling it again does nothing.
 func RegisterHeldFeatures() {
 	registerOnce.Do(func() {
-		for _, n := range []string{AIApps, RowTitleStats, GoBack, ProcessFiles, PluginLists} {
+		for _, n := range []string{SeerrAPI, AIApps, RowTitleStats, GoBack, ProcessFiles, PluginLists} {
 			RegisterFeature(n)
 		}
 	})

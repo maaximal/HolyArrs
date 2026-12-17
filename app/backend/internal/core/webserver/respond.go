@@ -13,6 +13,10 @@ const maxJSONBody = 1 << 16
 
 // WriteJSON answers with v as JSON under status code.
 func WriteJSON(w http.ResponseWriter, code int, v any) {
+	// In-process protocol adapters can consume a typed result directly.
+	if dst, ok := w.(interface{ AcceptJSON(int, any) bool }); ok && dst.AcceptJSON(code, v) {
+		return
+	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(code)
 	_ = json.NewEncoder(w).Encode(v)

@@ -85,6 +85,17 @@ func TestFourKShowAskIsItsOwnAsk(t *testing.T) {
 	if err != nil || uhd.Joined || uhd.Ask.ID == plain.Ask.ID || !uhd.Ask.FourK {
 		t.Fatalf("4K ask %+v %v", uhd, err)
 	}
+	states, err := r.svc.CopyStatuses(ctx, []CopyLookup{{Kind: "show", TMDB: "100"}, {Kind: "movie", TMDB: "100"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if states[1] != (Copies{}) {
+		t.Fatal("movie matched a show")
+	}
+	a, b := states[0].Plain.Ask, states[0].FourK.Ask
+	if err != nil || a == nil || b == nil || a.ID != plain.Ask.ID || b.ID != uhd.Ask.ID {
+		t.Fatalf("separate show requests: %v %v %v", a, b, err)
+	}
 	// Another 4K ask for the season joins the 4K one, a plain one the plain one.
 	if j, err := r.svc.AskShowFourK(ctx, r.ana, "tvdb:200", []int{1}, nil, false); err != nil || !j.Joined || j.Ask.ID != uhd.Ask.ID {
 		t.Fatalf("4K join %+v %v", j, err)
@@ -192,6 +203,14 @@ func TestFourKShowAskOnNewShowAddsOnlyTheFourKCopy(t *testing.T) {
 	}
 	if a, _ := get(ctx, r.st.Read(), uhd.Ask.ID); a.State != domain.AskAvailable {
 		t.Fatalf("4K %s", a.State)
+	}
+	states, err := r.svc.CopyStatuses(ctx, []CopyLookup{{Kind: "show", TMDB: "100"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	normal, fourK := states[0].Plain, states[0].FourK
+	if err != nil || normal.Configured || !fourK.Configured || fourK.Ready {
+		t.Fatalf("4K only with no file: %+v %+v %v", normal, fourK, err)
 	}
 	// A plain ask for season 1 is not in the Library: there is no plain copy.
 	plain, err := r.svc.AskShow(ctx, r.bo, "tmdb:100", []int{1})

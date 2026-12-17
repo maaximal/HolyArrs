@@ -1,6 +1,23 @@
 package accounts
 
-import "context"
+import (
+	"context"
+
+	"github.com/HolyArrs/holyarrs/app/backend/internal/core/webserver"
+)
+
+// CallerDisplayName resolves only the caller's own profile for external clients.
+func CallerDisplayName(ctx context.Context, q conn) string {
+	c, ok := webserver.From(ctx)
+	if !ok {
+		return ""
+	}
+	name, _ := displayName(ctx, q, c.UserID)
+	if name == "" {
+		return c.Name
+	}
+	return name
+}
 
 // displayName is the display name a person set, "" when none.
 func displayName(ctx context.Context, q conn, userID int64) (string, error) {

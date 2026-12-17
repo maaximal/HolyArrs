@@ -86,7 +86,7 @@ func (m tmdbShow) show(images string) Show {
 	out.Rating = m.usRating()
 	out.Score, out.Votes = m.tmdbExtras.score()
 	for _, s := range m.Seasons {
-		out.Seasons = append(out.Seasons, Season{Number: s.Number, Name: s.Name})
+		out.Seasons = append(out.Seasons, Season{Number: s.Number, Name: s.Name, EpisodeCount: s.EpisodeCount})
 	}
 	out.OtherNames = append(out.OtherNames, m.OriginalName)
 	// Translations first: they are the names local trackers use, and the

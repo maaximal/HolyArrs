@@ -134,6 +134,11 @@ func (a *Auth) Middleware(next http.Handler) http.Handler {
 			next.ServeHTTP(w, r.WithContext(webserver.ContextWith(r.Context(), who)))
 			return
 		}
+		// Request apps must never inherit a browser or local-network identity.
+		if r.URL.Path == "/seerr" || strings.HasPrefix(r.URL.Path, "/seerr/") {
+			fail(w, http.StatusUnauthorized, "API key required")
+			return
+		}
 		if who, picked, ok := a.sessionPick(w, r); ok {
 			r = withPickedCookie(r, picked)
 			if unsafeMethod(r.Method) {

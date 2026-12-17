@@ -122,6 +122,10 @@ func TestOwnCopyLineAndoriginalMakeTwoCopies(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	views, err := o.svc.Views(ctx, "a.id = ?", dub.Ask.ID)
+	if err != nil || len(views) != 1 || !views[0].QualityExtra {
+		t.Fatalf("separate copy missing on view: %+v %v", views, err)
+	}
 	if dub.Joined || dub.Ask.ID == orig.Ask.ID || !dub.Ask.QualityExtra || dub.Ask.FourK || dub.Ask.QualityName != "Dub" {
 		t.Fatalf("Dub ask %+v", dub)
 	}

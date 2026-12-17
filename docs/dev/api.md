@@ -63,6 +63,8 @@ It counts only the ask's own copy, seasons, episodes or albums. A season pack co
 
 Seerr, Overseerr, Bazarr and similar apps do not use this API. They talk to HolyArrs as if it were Sonarr and Radarr, with keys of their own. See [Old-app API](../reference/old-app-api.md).
 
+[Request apps](../requests/request-bots.md) can use the separate Seerr API at `/seerr/api/v1/` with a personal key. Reading or changing `/api/v1/settings/old-app-api` with an API key requires the `admin` scope and the settings permission. The `seerr_api` switch works independently of `enabled` and requires **Requests** to be on for the routes to answer.
+
 ## If it does not work
 
 **Symptom.** 401 on every call.

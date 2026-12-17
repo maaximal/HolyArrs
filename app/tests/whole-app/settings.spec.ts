@@ -387,3 +387,25 @@ test('Requests from Seerr and Overseerr: switch on, make a key shown once, remov
 	await card.getByTestId('seerr-on').uncheck();
 	await expect(card.getByTestId('seerr-side-sonarr')).toHaveCount(0);
 });
+
+test('Seerr answers only after the owner enables request apps', async () => {
+	let loads = 0;
+	page.on('request', (req) => {
+		if (req.method() === 'GET' && req.url().endsWith('/settings/old-app-api')) loads++;
+	});
+	await page.goto('/settings/api');
+	const toggle = page.getByTestId('seerr-api-on');
+	await expect(toggle).toBeVisible();
+	expect(loads).toBe(1);
+	await expect(toggle).not.toBeChecked();
+	await toggle.check();
+	await expect(page.getByTestId('seerr-api-address')).toContainText('/seerr');
+	await page.reload();
+	await expect(toggle).toBeChecked();
+	const status = await page.request.get('/seerr/api/v1/status');
+	expect(status.status()).toBe(200);
+	await toggle.uncheck();
+	await expect(toggle).not.toBeChecked();
+	await expect(page.getByTestId('seerr-api-address')).toHaveCount(0);
+	expect((await page.request.get('/seerr/api/v1/status')).status()).toBe(404);
+});

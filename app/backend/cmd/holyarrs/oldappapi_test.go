@@ -253,6 +253,21 @@ func TestOldAppSwitchAndKeys(t *testing.T) {
 	if st, body := f.session("POST", "/api/v1/auth/keys", `{"label":"x","scopes":["compat"]}`); st != 400 {
 		t.Fatalf("compat scope on an API key: %d %s", st, body)
 	}
+	for scopes, want := range map[string]int{`["read","write"]`: 403, `["admin"]`: 200} {
+		st, hak := f.session("POST", "/api/v1/auth/keys", `{"label":"settings","scopes":`+scopes+`}`)
+		if st != 201 {
+			t.Fatalf("settings key %s: %d", scopes, st)
+		}
+		for _, method := range []string{"GET", "PUT"} {
+			body := ""
+			if method == "PUT" {
+				body = `{"enabled":true}`
+			}
+			if st, _, _ := f.call(http.DefaultClient, "", method, "/api/v1/settings/old-app-api", body, "X-Api-Key", aiField(hak, "key")); st != want {
+				t.Errorf("%s with %s: %d, want %d", method, scopes, st, want)
+			}
+		}
+	}
 	// An admin-only API key cannot make an arr key, which can change
 	// the Library; a key holding write too can.
 	for scopes, want := range map[string]int{`["admin"]`: 403, `["all"]`: 201} {

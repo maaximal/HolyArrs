@@ -28,8 +28,6 @@ const (
 	// SettingSigninLibraryArt is "Show Library art on the sign-in page".
 	SettingSigninLibraryArt = "signin_library_art"
 	settingDiscreetSignin   = "discreet_signin"
-	// SettingSeerrAPI is "Answer request apps" (the Seerr API at /seerr/).
-	SettingSeerrAPI = "seerr_api"
 )
 
 // UIHandlers serves GET and PUT /settings/ui. SetArtworkCap (may be nil)
@@ -57,9 +55,6 @@ type UISettings struct {
 	// titles first). Off shows trending titles only. Default off.
 	SigninLibraryArt bool `json:"signin_library_art"`
 	DiscreetSignin   bool `json:"discreet_signin"`
-	// SeerrAPI lets request apps made for Seerr use /seerr/ with each
-	// person's own API key. Default off.
-	SeerrAPI bool `json:"seerr_api"`
 	// ArtworkCacheGB is the picture cache's size: 1, 2, 5, 10 or 20 GB.
 	// Default 5 (decision 0002).
 	ArtworkCacheGB int `json:"artwork_cache_gb"`
@@ -109,14 +104,8 @@ func UISettingsOf(ctx context.Context, st *database.Store) UISettings {
 	k := database.ReadHistoryKeep(ctx, st.Read())
 	ll, _ := database.Setting(ctx, st.Read(), "this_app", settingLogLevel)
 	lvl, _ := logs.ParseLevel(ll)
-	return UISettings{LogLevel: lvl, AutoplayTrailers: v != "off", SigninLibraryArt: l == "on", DiscreetSignin: DiscreetSigninOn(ctx, st), SeerrAPI: SeerrAPIOn(ctx, st), ArtworkCacheGB: gb,
+	return UISettings{LogLevel: lvl, AutoplayTrailers: v != "off", SigninLibraryArt: l == "on", DiscreetSignin: DiscreetSigninOn(ctx, st), ArtworkCacheGB: gb,
 		HistoryRoutineDays: k.RoutineDays, HistoryOtherDays: k.OtherDays, CountInstall: CountInstall(ctx, st.Read())}
-}
-
-// SeerrAPIOn reports whether the Seerr API answers request apps.
-func SeerrAPIOn(ctx context.Context, st *database.Store) bool {
-	v, _ := database.Setting(ctx, st.Read(), "this_app", SettingSeerrAPI)
-	return v == "on"
 }
 
 // ApplyCountryCount passes the stored "Count this install" on to the
@@ -139,7 +128,6 @@ func (h *UIHandlers) put(w http.ResponseWriter, r *http.Request) {
 		AutoplayTrailers *bool   `json:"autoplay_trailers"`
 		SigninLibraryArt *bool   `json:"signin_library_art"`
 		DiscreetSignin   *bool   `json:"discreet_signin"`
-		SeerrAPI         *bool   `json:"seerr_api"`
 		ArtworkCacheGB   *int    `json:"artwork_cache_gb"`
 		RoutineDays      *int    `json:"history_routine_days"`
 		OtherDays        *int    `json:"history_other_days"`
@@ -208,7 +196,6 @@ func (h *UIHandlers) put(w http.ResponseWriter, r *http.Request) {
 		settingAutoplay:         in.AutoplayTrailers,
 		SettingSigninLibraryArt: in.SigninLibraryArt,
 		settingDiscreetSignin:   in.DiscreetSignin,
-		SettingSeerrAPI:         in.SeerrAPI,
 		settingCountryCount:     in.CountInstall,
 	} {
 		if on == nil {

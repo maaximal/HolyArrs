@@ -61,6 +61,8 @@ type handlers struct {
 	controls *setupmod.Handlers
 	// ai serves the AI connections (internal/ai).
 	ai *ai.Handlers
+	// inner dispatches authenticated calls from protocol adapters.
+	inner http.Handler
 	// discover caches Explore rows and details pages and limits each person.
 	discover discover.Cache
 	// disc serves the Explore rows, details and reviews routes (internal/discover).

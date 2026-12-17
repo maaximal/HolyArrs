@@ -117,3 +117,39 @@ func TestSettingsWithoutSignIn(t *testing.T) {
 		}
 	}
 }
+
+func TestSeerrHeldSwitch(t *testing.T) {
+	h := &Handlers{Deps: Deps{Store: settingsStore(t)}}
+	on := true
+	if err := saveSwitches(t.Context(), h.Store, domain.Actor{}, map[string]*bool{settingSeerr: &on}); err != nil {
+		t.Fatal(err)
+	}
+	gate := h.Gate(http.NotFoundHandler())
+	for flags, want := range map[string]int{"": 404, "seerr_api": 200} {
+		t.Setenv("HOLYARRS_FLAGS", flags)
+		rec := httptest.NewRecorder()
+		gate.ServeHTTP(rec, httptest.NewRequest("GET", "/seerr/api/v1/status", nil))
+		if rec.Code != want {
+			t.Errorf("%q: %d", flags, rec.Code)
+		}
+	}
+	t.Setenv("HOLYARRS_FLAGS", "seerr_api")
+	h.RequestsOn = func() bool { return false }
+	rec := httptest.NewRecorder()
+	h.getSettings(rec, httptest.NewRequest("GET", "/api/v1/settings/old-app-api", nil))
+	if rec.Code != 200 || strings.Contains(rec.Body.String(), "seerr_api") {
+		t.Fatalf("disabled settings: %d %s", rec.Code, rec.Body.String())
+	}
+	rec = httptest.NewRecorder()
+	h.putSettings(rec, httptest.NewRequest("PUT", "/api/v1/settings/old-app-api", strings.NewReader(`{"seerr_api":true}`)))
+	if rec.Code != 404 {
+		t.Errorf("disabled settings write: %d", rec.Code)
+	}
+	for _, path := range []string{"status", "settings/public", "auth/me"} {
+		rec := httptest.NewRecorder()
+		h.Gate(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(200) })).ServeHTTP(rec, httptest.NewRequest("GET", "/seerr/api/v1/"+path, nil))
+		if rec.Code != 404 {
+			t.Errorf("%s should be hidden when Requests is off: %d", path, rec.Code)
+		}
+	}
+}

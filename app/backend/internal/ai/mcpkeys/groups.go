@@ -124,8 +124,6 @@ var roots = []string{"metrics",
 	"downloadclient", "indexer", "language", "languageprofile", "mediacover", "movie", "notification", "qualitydefinition", "qualityprofile",
 	"artist", "queue", "rootfolder", "series", "system", "tag", "wanted", "health", "history", "diskspace", "customfilter", "episodefile", "seasonpass",
 	"release", "blocklist", "log", "update", "moviefile",
-	// the Seerr API, below /seerr/api/; each call runs an /api/v1 route
-	"v1",
 }
 
 // adminPrefixes cover sign-in, people, keys and the whole app.
